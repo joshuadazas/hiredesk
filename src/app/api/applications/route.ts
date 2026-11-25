@@ -1,0 +1,331 @@
+import { NextRequest, NextResponse, after } from 'next/server'
+import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { rankCandidateV2Safe } from '@/lib/ai/ranking-v2'
+import { syncToGoogleSheets } from '@/lib/sheets/sync'
+import type { SupabaseClient } from '@supabase/supabase-js'
+
+/**
+ * Triggers AI ranking for an application in the background.
+ * Updates the application record with the ranking results.
+ */
+async function triggerRanking(
+  supabase: SupabaseClient,
+  applicationId: string,
+  formSchemaId: string,
+  responses: Record<string, unknown>
+): Promise<void> {
+  // Mark as processing
+  await supabase
+    .from('applications')
+    .update({ ranking_status: 'processing' })
+    .eq('id', applicationId)
+
+  // Fetch form schema, JD text, and salary budget
+  const { data: formSchema, error: fetchError } = await supabase
+    .from('form_schemas')
+    .select(`
+      schema,
+      job_requisitions!inner (
+        jd_text,
+        salary_min,
+        salary_max
+      )
+    `)
+    .eq('id', formSchemaId)
+    .single()
+
+  if (fetchError || !formSchema) {
+    console.error('Failed to fetch form schema for ranking:', fetchError)
+    await supabase
+      .from('applications')
+      .update({ ranking_status: 'failed' })
+      .eq('id', applicationId)
+    return
+  }
+
+  // Supabase returns nested relations as objects when using !inner
+  const jobRequisition = formSchema.job_requisitions as unknown as { 
+    jd_text: string | null
+    salary_min: number | null
+    salary_max: number | null
+  }
+  const jdText = jobRequisition.jd_text
+  const schema = formSchema.schema as {
+    fields: Array<{
+      id: string
+      label: string
+      type: string
+      options?: string[] | null
+    }>
+  }
+
+  if (!jdText) {
+    console.error('No JD text available for ranking')
+    await supabase
+      .from('applications')
+      .update({ ranking_status: 'failed' })
+      .eq('id', applicationId)
+    return
+  }
+
+  // Run V2 ranking with budget context for salary screening
+  const result = await rankCandidateV2Safe({
+    jdText,
+    candidateResponses: responses,
+    formFields: schema.fields,
+    budgetContext: jobRequisition.salary_min && jobRequisition.salary_max ? {
+      salary_min: jobRequisition.salary_min,
+      salary_max: jobRequisition.salary_max,
+    } : undefined,
+  })
+
+  if (!result.success) {
+    console.error('Ranking failed:', result.error.message)
+    await supabase
+      .from('applications')
+      .update({ ranking_status: 'failed' })
+      .eq('id', applicationId)
+    return
+  }
+
+  // Save ranking results
+  const { error: updateError } = await supabase
+    .from('applications')
+    .update({
+      ai_score: result.data.score,
+      ai_match_tier: result.data.tier,
+      ai_reasoning: result.data,
+      ranking_status: 'completed',
+    })
+    .eq('id', applicationId)
+
+  if (updateError) {
+    console.error('Failed to save ranking results:', updateError)
+    return
+  }
+
+  // After ranking: sync to sheets for qualified candidates + schedule video request
+  await postRankingActions(supabase, applicationId, formSchemaId, result.data.tier)
+}
+
+/**
+ * After ranking completes, sync qualified candidates to Google Sheets
+ * and schedule a video request job for 24h later.
+ */
+async function postRankingActions(
+  supabase: SupabaseClient,
+  applicationId: string,
+  formSchemaId: string,
+  tier: string
+): Promise<void> {
+  // Sync to Google Sheets for Top Match / Good Fit
+  if (tier === 'Top Match' || tier === 'Good Fit') {
+    try {
+      await syncQualifiedToSheets(supabase, applicationId, formSchemaId)
+    } catch (err) {
+      console.error(`Sheets sync failed for application ${applicationId}:`, err)
+    }
+  }
+
+  // Schedule video request email for 24h later (all tiers - cron decides action based on tier)
+  try {
+    const scheduledAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+    await supabase.from('scheduled_jobs').insert({
+      job_type: 'video_request',
+      application_id: applicationId,
+      scheduled_at: scheduledAt,
+    })
+  } catch (err) {
+    console.error(`Failed to schedule video request for ${applicationId}:`, err)
+  }
+}
+
+async function syncQualifiedToSheets(
+  supabase: SupabaseClient,
+  applicationId: string,
+  formSchemaId: string
+): Promise<void> {
+  // Fetch the form schema to get the spreadsheet ID
+  const { data: formSchema } = await supabase
+    .from('form_schemas')
+    .select('sheets_spreadsheet_id')
+    .eq('id', formSchemaId)
+    .single()
+
+  if (!formSchema?.sheets_spreadsheet_id) {
+    console.warn(`No spreadsheet ID for form ${formSchemaId}, skipping sheets sync`)
+    return
+  }
+
+  // Fetch the full application data for sync
+  const { data: application } = await supabase
+    .from('applications')
+    .select('applicant_name, applicant_email, responses, ai_score, ai_match_tier, video_score, application_status, sheets_row_id')
+    .eq('id', applicationId)
+    .single()
+
+  if (!application) return
+
+  const rowId = await syncToGoogleSheets(
+    {
+      applicant_name: application.applicant_name,
+      applicant_email: application.applicant_email,
+      responses: application.responses as Record<string, unknown>,
+      ai_score: application.ai_score,
+      ai_match_tier: application.ai_match_tier,
+      video_score: application.video_score,
+      application_status: application.application_status,
+      sheets_row_id: application.sheets_row_id,
+    },
+    formSchema.sheets_spreadsheet_id
+  )
+
+  await supabase
+    .from('applications')
+    .update({ sheets_sync_status: 'synced', sheets_row_id: rowId })
+    .eq('id', applicationId)
+}
+
+// GET - Requires authentication, role-based filtering
+export async function GET() {
+  try {
+    const supabase = await createClient()
+
+    // Check authentication
+    const { data: { user }, error: authError } = await supabase.auth.getUser()
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    // Get user's role
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .single()
+
+    const isAdmin = profile?.role === 'people_ops_admin'
+    const adminClient = createAdminClient()
+
+    // Build query with proper filtering at DB level
+    let query = adminClient
+      .from('applications')
+      .select(`
+        *,
+        form_schemas!inner (
+          job_title,
+          department,
+          slug,
+          requisition_id,
+          job_requisitions!inner (user_id)
+        )
+      `)
+      .order('created_at', { ascending: false })
+
+    // For non-admin users, filter at DB level by requisition owner
+    if (!isAdmin) {
+      query = query.eq('form_schemas.job_requisitions.user_id', user.id)
+    }
+
+    const { data, error } = await query
+
+    if (error) throw error
+
+    return NextResponse.json({ applications: data || [] })
+  } catch (error) {
+    console.error('Error fetching applications:', error)
+    return NextResponse.json(
+      { error: 'Failed to fetch applications' },
+      { status: 500 }
+    )
+  }
+}
+
+// POST - Public endpoint for applicants
+export async function POST(request: NextRequest) {
+  try {
+    const adminClient = createAdminClient()
+    const body = await request.json()
+
+    const { form_schema_id, applicant_email, applicant_name, responses } = body
+
+    if (!form_schema_id || !applicant_email || !applicant_name || !responses) {
+      return NextResponse.json(
+        { error: 'All fields are required' },
+        { status: 400 }
+      )
+    }
+
+    // Validate privacy acceptance
+    const privacyAcceptance = responses.privacy_acceptance as {
+      accepted?: boolean
+      disclosure_text?: string
+      acceptance_date?: string
+    } | undefined
+
+    if (!privacyAcceptance || !privacyAcceptance.accepted) {
+      return NextResponse.json(
+        { error: 'Privacy policy acceptance is required' },
+        { status: 400 }
+      )
+    }
+
+    if (!privacyAcceptance.disclosure_text || !privacyAcceptance.acceptance_date) {
+      return NextResponse.json(
+        { error: 'Invalid privacy acceptance data' },
+        { status: 400 }
+      )
+    }
+
+    // Check for duplicate submission
+    const { data: existing } = await adminClient
+      .from('applications')
+      .select('id')
+      .eq('form_schema_id', form_schema_id)
+      .eq('applicant_email', applicant_email)
+      .single()
+
+    if (existing) {
+      return NextResponse.json(
+        { error: 'You have already submitted an application for this position' },
+        { status: 409 }
+      )
+    }
+
+    const { data, error } = await adminClient
+      .from('applications')
+      .insert({
+        form_schema_id,
+        applicant_email,
+        applicant_name,
+        responses,
+        ranking_status: 'pending'
+      })
+      .select()
+      .single()
+
+    if (error) throw error
+
+    // Application saved ✅ - run ranking after response using Next.js after()
+    // This keeps the serverless function alive but returns immediately
+    after(async () => {
+      try {
+        await triggerRanking(adminClient, data.id, form_schema_id, responses)
+      } catch (err) {
+        console.error(`Ranking failed for application ${data.id}:`, err)
+      }
+    })
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    console.error('Error creating application:', error)
+    return NextResponse.json(
+      { error: 'Failed to submit application' },
+      { status: 500 }
+    )
+  }
+}

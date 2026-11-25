@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HireDesk - Create Requisition</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0F172A", // Slate-900 based on screenshot dark buttons
+                        secondary: "#3B82F6", // Blue accent
+                        "background-light": "#F8FAFC", // Slate-50
+                        "background-dark": "#0F172A", // Slate-900
+                        "card-light": "#FFFFFF",
+                        "card-dark": "#1E293B", // Slate-800
+                        "border-light": "#E2E8F0", // Slate-200
+                        "border-dark": "#334155", // Slate-700
+                        "text-light": "#0F172A", // Slate-900
+                        "text-dark": "#F8FAFC", // Slate-50
+                        "text-muted-light": "#64748B", // Slate-500
+                        "text-muted-dark": "#94A3B8", // Slate-400
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark min-h-screen flex flex-col transition-colors duration-200">
+<nav class="bg-card-light dark:bg-card-dark border-b border-border-light dark:border-border-dark sticky top-0 z-10">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16">
+<div class="flex items-center">
+<div class="flex-shrink-0 flex items-center gap-2">
+<span class="text-xl font-bold tracking-tight text-primary dark:text-white">HireDesk</span>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-text-muted-light dark:text-text-muted-dark border border-transparent dark:border-border-dark">
+<span class="material-icons-outlined text-sm">visibility</span>
+                        Viewing: All items
+                    </div>
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-xs font-medium text-text-light dark:text-white border border-transparent dark:border-border-dark">
+<span class="material-icons-outlined text-sm">shield</span>
+                        People Ops Admin
+                    </div>
+<div class="h-8 w-px bg-border-light dark:bg-border-dark mx-2"></div>
+<div class="text-right hidden sm:block">
+<p class="text-sm font-medium text-text-light dark:text-white">Joshua Daza</p>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark">jdaza@getontop.com</p>
+</div>
+<div class="h-9 w-9 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-text-muted-light dark:text-text-muted-dark">
+<span class="material-icons-outlined text-xl">person</span>
+</div>
+<button class="text-text-muted-light dark:text-text-muted-dark hover:text-text-light dark:hover:text-white">
+<span class="material-icons-outlined">logout</span>
+</button>
+</div>
+</div>
+</div>
+</nav>
+<main class="flex-grow max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+<div class="mb-10">
+<div class="flex items-center justify-center mb-8">
+<nav aria-label="Progress">
+<ol class="flex items-center" role="list">
+<li class="relative pr-8 sm:pr-20">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="h-0.5 w-full bg-primary"></div>
+</div>
+<a class="relative flex h-8 w-8 items-center justify-center rounded-full bg-primary hover:bg-slate-800" href="#">
+<span class="material-icons-outlined text-white text-sm">edit</span>
+<span class="sr-only">Step 1</span>
+</a>
+<span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-semibold text-primary dark:text-white">Create</span>
+</li>
+<li class="relative px-8 sm:px-20">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="h-0.5 w-full bg-border-light dark:bg-border-dark"></div>
+</div>
+<a class="relative flex h-8 w-8 items-center justify-center rounded-full bg-card-light dark:bg-card-dark border-2 border-border-light dark:border-border-dark hover:border-gray-400" href="#">
+<span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-transparent"></span>
+<span class="sr-only">Step 2</span>
+</a>
+<span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-medium text-text-muted-light dark:text-text-muted-dark">Review</span>
+</li>
+<li class="relative pl-8 sm:pl-20">
+<div aria-hidden="true" class="absolute inset-0 flex items-center">
+<div class="h-0.5 w-full bg-border-light dark:bg-border-dark"></div>
+</div>
+<a class="relative flex h-8 w-8 items-center justify-center rounded-full bg-card-light dark:bg-card-dark border-2 border-border-light dark:border-border-dark hover:border-gray-400" href="#">
+<span aria-hidden="true" class="h-2.5 w-2.5 rounded-full bg-transparent"></span>
+<span class="sr-only">Step 3</span>
+</a>
+<span class="absolute -bottom-6 left-1/2 -translate-x-1/2 text-xs font-medium text-text-muted-light dark:text-text-muted-dark">Publish</span>
+</li>
+</ol>
+</nav>
+</div>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl shadow-sm border border-border-light dark:border-border-dark overflow-hidden">
+<div class="p-6 sm:p-8">
+<div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-lg p-4 mb-8">
+<h3 class="text-sm font-semibold text-blue-800 dark:text-blue-300 mb-2 flex items-center gap-2">
+<span class="material-icons-outlined text-base">info</span>
+                        Quick Start Guide
+                    </h3>
+<ul class="list-decimal list-inside text-sm text-blue-700 dark:text-blue-200 space-y-1 ml-1">
+<li><span class="font-medium">Fill in the form</span> below with job details (paste text or upload PDF).</li>
+<li>The AI will automatically generate application questions based on your description.</li>
+</ul>
+</div>
+<form class="space-y-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+<div class="lg:col-span-5 space-y-6">
+<div>
+<label class="block text-sm font-medium text-text-light dark:text-white" for="job-title">
+                                    Job Title <span class="text-red-500">*</span>
+</label>
+<div class="mt-1">
+<input class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-border-dark dark:bg-slate-800 dark:text-white rounded-md p-2.5 border" id="job-title" name="job-title" placeholder="e.g. Senior Software Engineer" type="text"/>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-text-light dark:text-white" for="department">
+                                    Department <span class="text-red-500">*</span>
+</label>
+<div class="mt-1">
+<select class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-border-dark dark:bg-slate-800 dark:text-white rounded-md p-2.5 border" id="department" name="department">
+<option>Select Department</option>
+<option>Engineering</option>
+<option>Product</option>
+<option>Sales</option>
+<option>Marketing</option>
+<option>Finance</option>
+</select>
+</div>
+</div>
+<div>
+<label class="block text-sm font-medium text-text-light dark:text-white" for="hiring-manager">
+                                    Hiring Manager <span class="text-red-500">*</span>
+</label>
+<div class="mt-1 relative rounded-md shadow-sm">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-icons-outlined text-gray-400 text-sm">person</span>
+</div>
+<input class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 dark:border-border-dark dark:bg-slate-800 dark:text-white rounded-md p-2.5 border" id="hiring-manager" name="hiring-manager" placeholder="Search for manager..." type="text"/>
+</div>
+</div>
+<div class="pt-4 border-t border-border-light dark:border-border-dark">
+<label class="block text-sm font-medium text-text-light dark:text-white mb-2">
+                                    Upload Job Description PDF (optional)
+                                </label>
+<div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 dark:border-border-dark border-dashed rounded-md hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer group">
+<div class="space-y-1 text-center">
+<span class="material-icons-outlined mx-auto h-12 w-12 text-gray-400 group-hover:text-primary transition-colors">cloud_upload</span>
+<div class="flex text-sm text-text-muted-light dark:text-text-muted-dark">
+<label class="relative cursor-pointer bg-transparent rounded-md font-medium text-primary hover:text-blue-600 focus-within:outline-none" for="file-upload">
+<span>Upload a file</span>
+<input class="sr-only" id="file-upload" name="file-upload" type="file"/>
+</label>
+<p class="pl-1">or drag and drop</p>
+</div>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark">
+                                            PDF up to 10MB
+                                        </p>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-7 flex flex-col h-full">
+<label class="block text-sm font-medium text-text-light dark:text-white mb-1" for="job-description">
+                                Job Description Text <span class="text-red-500">*</span>
+</label>
+<p class="text-xs text-text-muted-light dark:text-text-muted-dark mb-2">
+                                Provide the full job description. Our AI will use this to generate screening questions.
+                            </p>
+<div class="relative flex-grow">
+<textarea class="shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-border-dark dark:bg-slate-800 dark:text-white rounded-md p-4 border resize-none h-full font-mono text-sm leading-relaxed" id="job-description" name="job-description" placeholder="Paste the job description here or use the AI tools to generate one..." rows="18"></textarea>
+<button class="absolute bottom-4 right-4 inline-flex items-center px-3 py-1.5 border border-transparent shadow-sm text-xs font-medium rounded-full text-white bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-all" type="button">
+<span class="material-icons-outlined text-sm mr-1.5">auto_awesome</span>
+                                    Expand with AI
+                                </button>
+</div>
+</div>
+</div>
+</form>
+</div>
+<div class="bg-slate-50 dark:bg-slate-800/50 px-6 py-4 sm:px-8 flex items-center justify-between border-t border-border-light dark:border-border-dark">
+<div class="flex items-center space-x-2">
+<div class="flex space-x-1.5">
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+<div class="w-2 h-2 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+</div>
+</div>
+<div class="flex space-x-3">
+<button class="bg-white dark:bg-slate-700 py-2 px-4 border border-border-light dark:border-border-dark rounded-md shadow-sm text-sm font-medium text-text-light dark:text-white hover:bg-gray-50 dark:hover:bg-slate-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" type="button">
+                        Save Draft
+                    </button>
+<button class="inline-flex justify-center py-2 px-6 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-primary hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary items-center gap-2" type="submit">
+<span>Next: Generate Form</span>
+<span class="material-icons-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+
+</body></html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HireDesk Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#4F46E5", // Indigo-600
+                        primary_hover: "#4338CA", // Indigo-700
+                        "background-light": "#F3F4F6", // Gray-100
+                        "background-dark": "#111827", // Gray-900
+                        "surface-light": "#FFFFFF",
+                        "surface-dark": "#1F2937", // Gray-800
+                        "text-light": "#111827", // Gray-900
+                        "text-dark": "#F9FAFB", // Gray-50
+                        "subtext-light": "#6B7280", // Gray-500
+                        "subtext-dark": "#9CA3AF", // Gray-400
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                },
+            },
+        };
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-sans min-h-screen text-text-light dark:text-text-dark transition-colors duration-200">
+<nav class="bg-surface-light dark:bg-surface-dark shadow-sm border-b border-gray-200 dark:border-gray-700">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16">
+<div class="flex">
+<div class="flex-shrink-0 flex items-center">
+<span class="material-icons-round text-primary text-3xl mr-2">work_outline</span>
+<h1 class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">HireDesk</h1>
+</div>
+</div>
+<div class="flex items-center space-x-4">
+<button class="p-2 rounded-full text-subtext-light dark:text-subtext-dark hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none">
+<span class="material-icons-round">notifications</span>
+</button>
+<div class="relative">
+<img alt="User profile" class="h-8 w-8 rounded-full border border-gray-300 dark:border-gray-600 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNfToUPdrwtqEnigtUjEN3YaxOyduU7dq4QntJoMehNmhq6p3K-B1XKfOvGNZfWwPxDSWiI-P5g0-RAgPro6F_7hPlrRIX0-ahqHeJ4dkxIcsFCng6-UT5akZi2xbkeij740GDLasEWo56CxFO26OtLK6hAZgvadYHav_Mk4qaZHB_SHjkNENYXgvfC9NUu5DHBi4LSX7d3yh0ZV0iAC3yUfg7N9jf_HMoQHk72xxfO6eKPZo9FcbUtlzBlhbTH7ml1BkAxyfcQH8"/>
+</div>
+</div>
+</div>
+</div>
+</nav>
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+<div class="md:flex md:items-center md:justify-between mb-8">
+<div class="flex-1 min-w-0">
+<h2 class="text-2xl font-bold leading-7 text-text-light dark:text-text-dark sm:text-3xl sm:truncate">
+                    Ongoing Processes
+                </h2>
+<p class="mt-1 text-sm text-subtext-light dark:text-subtext-dark">
+                    Manage your active job requisitions and candidate pipeline.
+                </p>
+</div>
+<div class="mt-4 flex md:mt-0 md:ml-4">
+<button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary_hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition-all duration-200 ease-in-out transform hover:scale-105" type="button">
+<span class="material-icons-round mr-2 text-sm">add</span>
+                    Create a New Requisition
+                </button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+<div class="lg:col-span-2 bg-surface-light dark:bg-surface-dark shadow rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
+<div class="px-6 py-5 border-b border-gray-200 dark:border-gray-700 flex justify-between items-center">
+<h3 class="text-lg leading-6 font-medium text-text-light dark:text-text-dark">
+                        Active Requisitions
+                    </h3>
+<button class="text-primary text-sm font-medium hover:text-primary_hover">View All</button>
+</div>
+<div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+<thead class="bg-gray-50 dark:bg-gray-800">
+<tr>
+<th class="px-6 py-3 text-left text-xs font-medium text-subtext-light dark:text-subtext-dark uppercase tracking-wider" scope="col">
+                                    Role
+                                </th>
+<th class="px-6 py-3 text-left text-xs font-medium text-subtext-light dark:text-subtext-dark uppercase tracking-wider" scope="col">
+                                    Department
+                                </th>
+<th class="px-6 py-3 text-left text-xs font-medium text-subtext-light dark:text-subtext-dark uppercase tracking-wider" scope="col">
+                                    Date Posted
+                                </th>
+<th class="px-6 py-3 text-center text-xs font-medium text-subtext-light dark:text-subtext-dark uppercase tracking-wider" scope="col">
+                                    # of Applicants
+                                </th>
+<th class="relative px-6 py-3" scope="col">
+<span class="sr-only">Edit</span>
+</th>
+</tr>
+</thead>
+<tbody class="bg-surface-light dark:bg-surface-dark divide-y divide-gray-200 dark:divide-gray-700">
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="flex-shrink-0 h-8 w-8 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center text-blue-600 dark:text-blue-300">
+<span class="material-icons-round text-sm">design_services</span>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-text-light dark:text-text-dark">Senior Product Designer</div>
+<div class="text-xs text-subtext-light dark:text-subtext-dark">Remote</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200">
+                                        Design
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-subtext-light dark:text-subtext-dark">
+                                    Oct 24, 2023
+                                </td>
+<td class="px-6 py-4 whitespace-nowrap text-center">
+<span class="text-sm font-bold text-text-light dark:text-text-dark">42</span>
+<span class="text-xs text-green-500 ml-1">▲ 5</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a class="text-primary hover:text-primary_hover" href="#">Manage</a>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="flex-shrink-0 h-8 w-8 bg-green-100 dark:bg-green-900 rounded-full flex items-center justify-center text-green-600 dark:text-green-300">
+<span class="material-icons-round text-sm">code</span>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-text-light dark:text-text-dark">Frontend Developer</div>
+<div class="text-xs text-subtext-light dark:text-subtext-dark">London, UK</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                        Engineering
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-subtext-light dark:text-subtext-dark">
+                                    Oct 22, 2023
+                                </td>
+<td class="px-6 py-4 whitespace-nowrap text-center">
+<span class="text-sm font-bold text-text-light dark:text-text-dark">18</span>
+<span class="text-xs text-green-500 ml-1">▲ 2</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a class="text-primary hover:text-primary_hover" href="#">Manage</a>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="flex-shrink-0 h-8 w-8 bg-orange-100 dark:bg-orange-900 rounded-full flex items-center justify-center text-orange-600 dark:text-orange-300">
+<span class="material-icons-round text-sm">campaign</span>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-text-light dark:text-text-dark">Marketing Specialist</div>
+<div class="text-xs text-subtext-light dark:text-subtext-dark">New York, NY</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200">
+                                        Marketing
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-subtext-light dark:text-subtext-dark">
+                                    Oct 18, 2023
+                                </td>
+<td class="px-6 py-4 whitespace-nowrap text-center">
+<span class="text-sm font-bold text-text-light dark:text-text-dark">65</span>
+<span class="text-xs text-subtext-light dark:text-subtext-dark ml-1">-</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a class="text-primary hover:text-primary_hover" href="#">Manage</a>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="flex-shrink-0 h-8 w-8 bg-indigo-100 dark:bg-indigo-900 rounded-full flex items-center justify-center text-indigo-600 dark:text-indigo-300">
+<span class="material-icons-round text-sm">support_agent</span>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-text-light dark:text-text-dark">Customer Success Manager</div>
+<div class="text-xs text-subtext-light dark:text-subtext-dark">Remote</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200">
+                                        Sales
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-subtext-light dark:text-subtext-dark">
+                                    Oct 15, 2023
+                                </td>
+<td class="px-6 py-4 whitespace-nowrap text-center">
+<span class="text-sm font-bold text-text-light dark:text-text-dark">31</span>
+<span class="text-xs text-red-500 ml-1">▼ 1</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<a class="text-primary hover:text-primary_hover" href="#">Manage</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bg-gray-50 dark:bg-gray-800 px-4 py-3 flex items-center justify-between border-t border-gray-200 dark:border-gray-700 sm:px-6">
+<div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+<div>
+<p class="text-sm text-subtext-light dark:text-subtext-dark">
+                                Showing <span class="font-medium text-text-light dark:text-text-dark">1</span> to <span class="font-medium text-text-light dark:text-text-dark">4</span> of <span class="font-medium text-text-light dark:text-text-dark">12</span> results
+                            </p>
+</div>
+<div>
+<nav aria-label="Pagination" class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+<a class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-surface-light dark:bg-surface-dark text-sm font-medium text-subtext-light dark:text-subtext-dark hover:bg-gray-50 dark:hover:bg-gray-700" href="#">
+<span class="sr-only">Previous</span>
+<span class="material-icons-round text-sm">chevron_left</span>
+</a>
+<a aria-current="page" class="z-10 bg-primary/10 border-primary text-primary relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                                    1
+                                </a>
+<a class="bg-surface-light dark:bg-surface-dark border-gray-300 dark:border-gray-600 text-subtext-light dark:text-subtext-dark hover:bg-gray-50 dark:hover:bg-gray-700 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                                    2
+                                </a>
+<a class="bg-surface-light dark:bg-surface-dark border-gray-300 dark:border-gray-600 text-subtext-light dark:text-subtext-dark hover:bg-gray-50 dark:hover:bg-gray-700 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                                    3
+                                </a>
+<a class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-surface-light dark:bg-surface-dark text-sm font-medium text-subtext-light dark:text-subtext-dark hover:bg-gray-50 dark:hover:bg-gray-700" href="#">
+<span class="sr-only">Next</span>
+<span class="material-icons-round text-sm">chevron_right</span>
+</a>
+</nav>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-1 space-y-6">
+<div class="bg-surface-light dark:bg-surface-dark shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700 flex flex-col items-center justify-center text-center h-full min-h-[250px] relative overflow-hidden group">
+<div class="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+<div class="p-4 bg-primary/10 rounded-full mb-4 text-primary group-hover:bg-primary group-hover:text-white transition-colors duration-300">
+<span class="material-icons-round text-4xl">add_circle_outline</span>
+</div>
+<h3 class="text-lg font-medium text-text-light dark:text-text-dark mb-2">New Opening?</h3>
+<p class="text-sm text-subtext-light dark:text-subtext-dark mb-6 max-w-xs">
+                        Start the hiring process by creating a new requisition for your team.
+                    </p>
+<button class="w-full bg-surface-light dark:bg-surface-dark border border-gray-300 dark:border-gray-600 text-text-light dark:text-text-dark hover:bg-gray-50 dark:hover:bg-gray-700 font-medium py-2 px-4 rounded-md shadow-sm transition-colors duration-200 flex items-center justify-center">
+                        Draft Requisition
+                    </button>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark shadow rounded-lg p-6 border border-gray-200 dark:border-gray-700">
+<h4 class="text-sm font-medium text-subtext-light dark:text-subtext-dark uppercase tracking-wider mb-4">Quick Stats</h4>
+<dl class="space-y-4">
+<div class="flex justify-between items-center">
+<dt class="text-sm text-subtext-light dark:text-subtext-dark">Total Applicants</dt>
+<dd class="text-lg font-bold text-text-light dark:text-text-dark">156</dd>
+</div>
+<div class="flex justify-between items-center">
+<dt class="text-sm text-subtext-light dark:text-subtext-dark">Interviews This Week</dt>
+<dd class="text-lg font-bold text-text-light dark:text-text-dark">12</dd>
+</div>
+<div class="flex justify-between items-center">
+<dt class="text-sm text-subtext-light dark:text-subtext-dark">Open Roles</dt>
+<dd class="text-lg font-bold text-text-light dark:text-text-dark">4</dd>
+</div>
+</dl>
+</div>
+</div>
+</div>
+</main>
+<footer class="bg-surface-light dark:bg-surface-dark mt-12 border-t border-gray-200 dark:border-gray-700">
+<div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+<p class="text-center text-sm text-subtext-light dark:text-subtext-dark">
+                © 2023 HireDesk Inc. All rights reserved.
+            </p>
+</div>
+</footer>
+<script>
+        // Check system preference on load
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        // Optional: Listen for changes
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+    </script>
+
+</body></html>

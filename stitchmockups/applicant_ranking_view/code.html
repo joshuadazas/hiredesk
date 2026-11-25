@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HireDesk - Applicant Ranking</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#3b82f6", // Blue similar to the screenshot
+              "primary-dark": "#2563eb",
+              "background-light": "#f3f4f6", // Light gray background
+              "background-dark": "#111827", // Dark gray almost black
+              "card-light": "#ffffff",
+              "card-dark": "#1f2937",
+              "text-light": "#1f2937",
+              "text-dark": "#f9fafb",
+              "secondary-text-light": "#6b7280",
+              "secondary-text-dark": "#9ca3af",
+              "border-light": "#e5e7eb",
+              "border-dark": "#374151",
+            },
+            fontFamily: {
+              display: ["Inter", "sans-serif"],
+            },
+            borderRadius: {
+              DEFAULT: "0.5rem", // Consistent rounded corners
+              "xl": "0.75rem",
+            },
+          },
+        },
+      };
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark text-text-light dark:text-text-dark antialiased transition-colors duration-200">
+<header class="bg-card-light dark:bg-card-dark border-b border-border-light dark:border-border-dark sticky top-0 z-30">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="flex justify-between h-16 items-center">
+<div class="flex-shrink-0 flex items-center">
+<span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">HireDesk</span>
+</div>
+<div class="flex items-center space-x-4">
+<div class="hidden md:flex items-center text-sm text-secondary-text-light dark:text-secondary-text-dark">
+<span class="material-icons-round text-base mr-1">visibility</span>
+                        Viewing: All items
+                    </div>
+<div class="hidden md:flex items-center px-3 py-1 bg-gray-100 dark:bg-gray-800 rounded-full border border-border-light dark:border-border-dark">
+<span class="material-icons-round text-sm mr-2 text-gray-500">verified_user</span>
+<span class="text-xs font-medium text-gray-700 dark:text-gray-300">People Ops Admin</span>
+</div>
+<div class="flex items-center">
+<div class="text-right hidden sm:block mr-3">
+<p class="text-sm font-medium text-gray-900 dark:text-white">Joshua Daza</p>
+<p class="text-xs text-gray-500 dark:text-gray-400">jdaza@getontop.com</p>
+</div>
+<button class="bg-gray-100 dark:bg-gray-700 p-2 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 focus:outline-none">
+<span class="material-icons-round">person</span>
+</button>
+<button class="ml-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200">
+<span class="material-icons-round">logout</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</header>
+<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<div class="mb-8">
+<nav aria-label="Breadcrumb" class="flex mb-2">
+<ol class="flex items-center space-x-2">
+<li><a class="text-secondary-text-light dark:text-secondary-text-dark hover:text-primary text-sm" href="#">Dashboard</a></li>
+<li><span class="text-gray-400 dark:text-gray-600 text-sm">/</span></li>
+<li><a class="text-secondary-text-light dark:text-secondary-text-dark hover:text-primary text-sm" href="#">Job Requisitions</a></li>
+<li><span class="text-gray-400 dark:text-gray-600 text-sm">/</span></li>
+<li><span aria-current="page" class="text-gray-900 dark:text-white font-medium text-sm">Senior Account Executive</span></li>
+</ol>
+</nav>
+<div class="md:flex md:items-center md:justify-between">
+<div>
+<h1 class="text-2xl font-bold leading-7 text-gray-900 dark:text-white sm:text-3xl sm:truncate">
+                        Senior Account Executive
+                    </h1>
+<p class="mt-1 text-sm text-secondary-text-light dark:text-secondary-text-dark">
+                        Sales • Gustavo Revelo • Posted Jan 6, 2026
+                    </p>
+</div>
+<div class="mt-4 flex md:mt-0 md:ml-4 space-x-3">
+<button class="inline-flex items-center px-4 py-2 border border-border-light dark:border-border-dark rounded-md shadow-sm text-sm font-medium text-gray-700 dark:text-gray-200 bg-card-light dark:bg-card-dark hover:bg-gray-50 dark:hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" type="button">
+<span class="material-icons-round text-sm mr-2">edit</span>
+                        Edit Job
+                    </button>
+<button class="inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" type="button">
+<span class="material-icons-round text-sm mr-2">add</span>
+                        Invite Candidate
+                    </button>
+</div>
+</div>
+</div>
+<div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 rounded-xl p-4 mb-6 flex items-start">
+<div class="flex-shrink-0">
+<span class="material-icons-round text-blue-500 dark:text-blue-400">auto_awesome</span>
+</div>
+<div class="ml-3 flex-1 md:flex md:justify-between">
+<p class="text-sm text-blue-700 dark:text-blue-200">
+<span class="font-semibold">AI Ranking is active.</span> Candidates are automatically scored based on the job description criteria and their resume content.
+                </p>
+<p class="mt-3 text-sm md:mt-0 md:ml-6">
+<a class="whitespace-nowrap font-medium text-blue-700 dark:text-blue-300 hover:text-blue-600 dark:hover:text-blue-200" href="#">
+                        Configure Settings <span aria-hidden="true">→</span>
+</a>
+</p>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+<div class="bg-card-light dark:bg-card-dark rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+<dt class="text-xs font-medium text-secondary-text-light dark:text-secondary-text-dark uppercase tracking-wider">Total Applicants</dt>
+<dd class="mt-1 text-2xl font-semibold text-gray-900 dark:text-white">42</dd>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+<dt class="text-xs font-medium text-secondary-text-light dark:text-secondary-text-dark uppercase tracking-wider">High Match (AI)</dt>
+<dd class="mt-1 text-2xl font-semibold text-green-600 dark:text-green-400">8</dd>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+<dt class="text-xs font-medium text-secondary-text-light dark:text-secondary-text-dark uppercase tracking-wider">Medium Match (AI)</dt>
+<dd class="mt-1 text-2xl font-semibold text-yellow-600 dark:text-yellow-400">15</dd>
+</div>
+<div class="bg-card-light dark:bg-card-dark rounded-xl p-4 border border-border-light dark:border-border-dark shadow-sm">
+<dt class="text-xs font-medium text-secondary-text-light dark:text-secondary-text-dark uppercase tracking-wider">Interviewing</dt>
+<dd class="mt-1 text-2xl font-semibold text-primary">3</dd>
+</div>
+</div>
+<div class="bg-card-light dark:bg-card-dark shadow-sm rounded-xl border border-border-light dark:border-border-dark overflow-hidden">
+<div class="px-6 py-4 border-b border-border-light dark:border-border-dark flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="relative rounded-md shadow-sm max-w-xs w-full">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-icons-round text-gray-400 text-sm">search</span>
+</div>
+<input class="focus:ring-primary focus:border-primary block w-full pl-10 sm:text-sm border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 dark:text-white dark:placeholder-gray-400" id="search" name="search" placeholder="Search candidates..." type="text"/>
+</div>
+<div class="flex items-center space-x-3">
+<div class="flex items-center">
+<label class="sr-only" for="sort">Sort by</label>
+<select class="block w-full pl-3 pr-10 py-2 text-base border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm rounded-md bg-white dark:bg-gray-800 dark:text-white" id="sort" name="sort">
+<option>Sort by: AI Score (High to Low)</option>
+<option>Sort by: Date Applied (Newest)</option>
+<option>Sort by: Name (A-Z)</option>
+</select>
+</div>
+<button class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+<span class="material-icons-round">filter_list</span>
+</button>
+<button class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300">
+<span class="material-icons-round">download</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-border-light dark:divide-border-dark">
+<thead class="bg-gray-50 dark:bg-gray-800">
+<tr>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider" scope="col">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" id="select-all" type="checkbox"/>
+</div>
+</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider" scope="col">Candidate Name</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider" scope="col">Application Date</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider" scope="col">
+<div class="flex items-center space-x-1 cursor-pointer group">
+<span>AI Ranking</span>
+<span class="material-icons-round text-xs text-gray-400 group-hover:text-primary">info</span>
+</div>
+</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider" scope="col">Status</th>
+<th class="relative px-6 py-3" scope="col">
+<span class="sr-only">Actions</span>
+</th>
+</tr>
+</thead>
+<tbody class="bg-card-light dark:bg-card-dark divide-y divide-border-light dark:divide-border-dark">
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" type="checkbox"/>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0">
+<img alt="Profile of Jane Cooper" class="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDcjjMalgN2_hG8WnAz6pRfoDLUDvP1RuR79t2nzUTaq5ul2hLrt7U9pl25IJtR0xOlQ8RgH67SXUACTbmdjsfP5qlNh-qq6nmTmIeQXO6wsWHkrtMBhgAaRIes3DT74Yg1ZR3QIFSTIyW8CF8EljhgPQA5ZcL6kHoZZNBFTqmDv8Nvx9ezqj4Zk_iFn4VSm0M3CPya6TSJT2WOhgev9NRSoxIF2duOmtmBq6G-JDyJfiXGpQEatCkl83eNoQfN9TxcE0JsFj4f7Wg"/>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary">Jane Cooper</div>
+<div class="text-sm text-gray-500 dark:text-gray-400">jane.cooper@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900 dark:text-white">Jan 28, 2026</div>
+<div class="text-xs text-gray-500 dark:text-gray-400">2 days ago</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800">
+<span class="material-icons-round text-sm mr-1">stars</span> 95/100 High Match
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                                    Reviewing
+                                </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+<span class="material-icons-round">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group bg-blue-50/50 dark:bg-blue-900/10">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" type="checkbox"/>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 flex items-center justify-center bg-purple-100 dark:bg-purple-900 rounded-full text-purple-600 dark:text-purple-300 font-bold">
+                                        CW
+                                    </div>
+<div class="ml-4">
+<div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary">Cody Fisher</div>
+<div class="text-sm text-gray-500 dark:text-gray-400">cody.fisher@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900 dark:text-white">Jan 27, 2026</div>
+<div class="text-xs text-gray-500 dark:text-gray-400">3 days ago</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 border border-green-200 dark:border-green-800">
+<span class="material-icons-round text-sm mr-1">stars</span> 92/100 High Match
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
+                                    Phone Screen
+                                </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+<span class="material-icons-round">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" type="checkbox"/>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0">
+<img alt="Profile of Esther Howard" class="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCXRDuf6bZ-8rf_wCQ_a4wiHCUfyRtFQFolNVAqBAy1gJhwZGA7QTjM5sFWmpoQ7cjEoSujmNRClb5AnyuMDQ455dYX9lAqXNJGFoEHp3tGD2kgGgECYEz2iGqYV9-v-6JLoxtb8pUg4yCGV8QFGnfelGMxMtqfzID8DwdZoDbk2aQNLPaRpiceMpq9qXcniLBzccDI0JxDJWRHXCXs_TtJdqOhWtA-8JEovj-3daiwA4j_dFVYMJmQgKbUz5FgmkIzEH_TilkxVnE"/>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary">Esther Howard</div>
+<div class="text-sm text-gray-500 dark:text-gray-400">esther.howard@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900 dark:text-white">Jan 26, 2026</div>
+<div class="text-xs text-gray-500 dark:text-gray-400">4 days ago</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800">
+<span class="material-icons-round text-sm mr-1">bolt</span> 78/100 Medium Match
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                    New
+                                </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+<span class="material-icons-round">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" type="checkbox"/>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 flex items-center justify-center bg-orange-100 dark:bg-orange-900 rounded-full text-orange-600 dark:text-orange-300 font-bold">
+                                        JM
+                                    </div>
+<div class="ml-4">
+<div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary">Jenny Wilson</div>
+<div class="text-sm text-gray-500 dark:text-gray-400">jenny.wilson@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900 dark:text-white">Jan 25, 2026</div>
+<div class="text-xs text-gray-500 dark:text-gray-400">5 days ago</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 border border-yellow-200 dark:border-yellow-800">
+<span class="material-icons-round text-sm mr-1">bolt</span> 72/100 Medium Match
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">
+                                    New
+                                </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+<span class="material-icons-round">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors cursor-pointer group">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600" type="checkbox"/>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0">
+<img alt="Profile of Cameron Williamson" class="h-10 w-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBj5pgDsGlDEDXCHsm30yjV_B5OaqNsTNwMzxz8WgIgwQUQI39dIFGCFP1_KYS8OG9sGZki9l2VmTPDdtOAtttVbgO-NcYba6tv_nJHlQmcFr4Uwl-CeqrmQM8Rbe2aw64Gw6J1X1kg1qXmE1zGLjxHtcVlV5VENpgcj4GEmpUPcN4O-h9qABWhZo8K1iaF6vOV5SDT84g_o0vjHtozfqsVB9K-wcTo9hBpy-knlGOo1sqpL477vn4hLJu72cV8EDCb2lTEvUQH50w"/>
+</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary">Cameron Williamson</div>
+<div class="text-sm text-gray-500 dark:text-gray-400">cameron.w@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900 dark:text-white">Jan 22, 2026</div>
+<div class="text-xs text-gray-500 dark:text-gray-400">1 week ago</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800">
+<span class="material-icons-round text-sm mr-1">low_priority</span> 45/100 Low Match
+                                    </span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-50 text-red-700 dark:bg-red-900/10 dark:text-red-400">
+                                    Rejected
+                                </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
+<span class="material-icons-round">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bg-card-light dark:bg-card-dark px-4 py-3 flex items-center justify-between border-t border-border-light dark:border-border-dark sm:px-6">
+<div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+<div>
+<p class="text-sm text-gray-700 dark:text-gray-300">
+                            Showing <span class="font-medium">1</span> to <span class="font-medium">5</span> of <span class="font-medium">42</span> results
+                        </p>
+</div>
+<div>
+<nav aria-label="Pagination" class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+<a class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700" href="#">
+<span class="sr-only">Previous</span>
+<span class="material-icons-round">chevron_left</span>
+</a>
+<a aria-current="page" class="z-10 bg-blue-50 dark:bg-blue-900 border-primary text-primary relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">1</a>
+<a class="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">2</a>
+<a class="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium" href="#">3</a>
+<span class="relative inline-flex items-center px-4 py-2 border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-400">...</span>
+<a class="bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700 hidden md:inline-flex relative items-center px-4 py-2 border text-sm font-medium" href="#">8</a>
+<a class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-sm font-medium text-gray-500 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-700" href="#">
+<span class="sr-only">Next</span>
+<span class="material-icons-round">chevron_right</span>
+</a>
+</nav>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+</body></html>

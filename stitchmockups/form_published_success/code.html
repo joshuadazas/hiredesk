@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>HireDesk - Form Published</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#2563eb", // Royal Blue similar to screenshot hints
+                        primaryHover: "#1d4ed8",
+                        "background-light": "#f3f4f6", // Gray 100
+                        "background-dark": "#111827", // Gray 900
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1f2937", // Gray 800
+                        "border-light": "#e5e7eb", // Gray 200
+                        "border-dark": "#374151", // Gray 700
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                        body: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem",
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                    }
+                },
+            },
+        };
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .step-connector {
+            flex-grow: 1;
+            height: 2px;
+            margin: 0 1rem;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-gray-900 dark:text-gray-100 min-h-screen flex flex-col transition-colors duration-200">
+<nav class="bg-surface-light dark:bg-surface-dark border-b border-border-light dark:border-border-dark px-6 py-3 flex items-center justify-between shadow-sm sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="text-xl font-bold tracking-tight text-gray-900 dark:text-white flex items-center gap-2">
+                HireDesk
+            </div>
+</div>
+<div class="flex items-center gap-4">
+<div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-gray-100 dark:bg-gray-700 rounded-full text-xs font-medium text-gray-600 dark:text-gray-300">
+<span class="material-icons-round text-sm">shield</span>
+                People Ops Admin
+            </div>
+<div class="flex items-center gap-3 pl-4 border-l border-border-light dark:border-border-dark">
+<div class="text-right hidden sm:block">
+<p class="text-sm font-semibold text-gray-900 dark:text-white leading-none">Joshua Daza</p>
+<p class="text-xs text-gray-500 dark:text-gray-400 mt-1">jdaza@getontop.com</p>
+</div>
+<button class="h-9 w-9 rounded-full bg-gray-100 dark:bg-gray-700 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors">
+<span class="material-icons-round text-lg">person</span>
+</button>
+<button class="h-9 w-9 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 flex items-center justify-center text-gray-500 dark:text-gray-400 transition-colors">
+<span class="material-icons-round text-lg">logout</span>
+</button>
+</div>
+</div>
+</nav>
+<main class="flex-grow flex flex-col items-center justify-start pt-12 px-4 pb-12">
+<div class="w-full max-w-4xl flex flex-col gap-8">
+<div class="w-full bg-surface-light dark:bg-surface-dark rounded-xl shadow-soft p-6 border border-border-light dark:border-border-dark">
+<div class="flex items-center justify-between w-full max-w-2xl mx-auto">
+<div class="flex flex-col items-center gap-2 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow-md">
+<span class="material-icons-round text-base">check</span>
+</div>
+<span class="text-xs font-medium text-primary">Create</span>
+</div>
+<div class="step-connector bg-primary"></div>
+<div class="flex flex-col items-center gap-2 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow-md">
+<span class="material-icons-round text-base">check</span>
+</div>
+<span class="text-xs font-medium text-primary">Review</span>
+</div>
+<div class="step-connector bg-primary"></div>
+<div class="flex flex-col items-center gap-2 relative z-10">
+<div class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-sm shadow-md ring-4 ring-blue-50 dark:ring-blue-900/30">
+                            3
+                        </div>
+<span class="text-xs font-bold text-primary">Publish</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-lg border border-border-light dark:border-border-dark p-8 md:p-16 text-center animate-fade-in-up">
+<div class="mx-auto mb-6 relative w-20 h-20">
+<div class="absolute inset-0 bg-green-100 dark:bg-green-900/30 rounded-full animate-ping opacity-75"></div>
+<div class="relative w-20 h-20 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
+<span class="material-icons-round text-white text-5xl">check</span>
+</div>
+</div>
+<h1 class="text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-3">
+                    Your form has been published!
+                </h1>
+<p class="text-lg text-gray-500 dark:text-gray-400 mb-10">
+                    Candidates can now apply. Share the link below to get started.
+                </p>
+<div class="max-w-xl mx-auto mb-10">
+<label class="block text-left text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 ml-1">Shareable Link</label>
+<div class="flex shadow-sm rounded-lg overflow-hidden border border-border-light dark:border-border-dark focus-within:ring-2 focus-within:ring-primary focus-within:border-primary transition-all">
+<div class="bg-gray-50 dark:bg-gray-800 px-4 py-3 flex items-center border-r border-border-light dark:border-border-dark">
+<span class="material-icons-round text-gray-400">link</span>
+</div>
+<input class="flex-1 block w-full border-none px-4 py-3 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-300 focus:ring-0 sm:text-sm" readonly="" type="text" value="https://hiredesk.com/jobs/req-2024-892/apply"/>
+<button class="bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 border-l border-border-light dark:border-border-dark px-4 py-2 flex items-center gap-2 text-primary font-medium transition-colors group">
+<span class="material-icons-round text-lg group-hover:scale-110 transition-transform">content_copy</span>
+<span class="hidden sm:inline">Copy Link</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+<button class="px-6 py-3 bg-primary hover:bg-primaryHover text-white rounded-lg font-medium shadow-sm transition-colors w-full sm:w-auto min-w-[140px] flex justify-center items-center">
+                        Close
+                    </button>
+<a class="group flex items-center gap-2 text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary font-medium transition-colors px-4 py-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800" href="#">
+                        View Application Form
+                        <span class="material-icons-round text-sm group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform">open_in_new</span>
+</a>
+</div>
+</div>
+</div>
+</main>
+<div class="fixed bottom-6 right-6">
+<button class="bg-gray-900 dark:bg-white text-white dark:text-gray-900 p-3 rounded-full shadow-lg hover:scale-105 transition-transform" onclick="document.documentElement.classList.toggle('dark')">
+<span class="material-icons-round dark:hidden">dark_mode</span>
+<span class="material-icons-round hidden dark:block">light_mode</span>
+</button>
+</div>
+<script>
+        // Check system preference on load
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+    </script>
+
+</body></html>
