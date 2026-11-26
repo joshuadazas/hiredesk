@@ -278,8 +278,7 @@ DO NOT:
 - [ ] Add error handling and safe wrapper
 
 ### Phase 3: API Route (Est: 30 min)
-- [ ] Update `/api/ai/rank-candidate/route.ts` to use V2
-- [ ] Or create `/api/ai/rank-candidate-v2/route.ts` for A/B testing
+- [x] Ranking runs via `POST /api/applications` (`rankCandidateV2Safe` in `after()`)
 
 ### Phase 4: Testing (Est: 1 hour)
 - [ ] Update `scripts/test-ranking.ts` for V2

@@ -75,7 +75,7 @@ npm run re-rank <requisition-id>
 1. Fetches all applications for the specified requisition
 2. Re-runs the new V2 ranking logic for each application
 3. Updates the database with new scores, tiers, and salary screening results
-4. Persists updates in Supabase (optional Sheets sync via in-app integration when configured)
+4. Persists updates in Supabase
 5. Shows detailed before/after comparison
 
 **Output:**
@@ -105,7 +105,7 @@ npx tsx scripts/batch-rank-applications.ts [--pending | --rerank | --all]
 **What it does:**
 1. Fetches applications based on mode
 2. Applies V2 ranking logic with salary screening
-3. Updates database (Sheets sync runs separately when enabled)
+3. Updates database
 4. Shows tier distribution summary
 
 **Use cases:**
@@ -149,12 +149,6 @@ npx tsx scripts/batch-rank-applications.ts [--pending | --rerank | --all]
   }
 }
 ```
-
----
-
-## Google Sheets (optional)
-
-When `GOOGLE_SERVICE_ACCOUNT_KEY` and `GOOGLE_DRIVE_FOLDER_ID` are set, the app can create and update hiring pipeline sheets from API routes and cron jobs. These scripts only update Supabase; run sync jobs separately if you use Sheets.
 
 ---
 
@@ -204,9 +198,7 @@ npm run re-rank a1b2c3d4-e5f6-7890-abcd-ef1234567890
 npx tsx scripts/batch-rank-applications.ts --rerank
 ```
 
-**Step 3:** Verify results
-- Check console output for score changes
-- Verify Google Sheets received updates if sync is enabled
+**Step 3:** Verify results in the dashboard (scores, tiers, salary screening).
 
 ---
 
@@ -223,13 +215,6 @@ The requisition doesn't have a job description. Add JD text in the dashboard fir
 - Verify application has sufficient text responses (not just checkboxes)
 - Check Anthropic API rate limits
 
-### Updates not appearing in Google Sheets
-- Verify Sheets sync cron or publish hooks if used
-- Check application logs for sync errors
-- Confirm Supabase webhook is properly configured
-
----
-
 ## Available Scripts Summary
 
 | Script | Command | Purpose |
@@ -245,4 +230,4 @@ The requisition doesn't have a job description. Add JD text in the dashboard fir
 - **Rate Limiting**: Scripts include 500ms delays between API calls to avoid throttling
 - **Safety**: All scripts use service role key to bypass RLS (required for bulk operations)
 - **Idempotent**: Safe to run multiple times - will re-evaluate with latest logic
-- **Database Impact**: Each update is persisted in Supabase; Sheets sync is separate
+- **Database Impact**: Each update is persisted in Supabase

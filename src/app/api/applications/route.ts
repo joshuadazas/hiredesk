@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse, after } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { rankCandidateV2Safe } from '@/lib/ai/ranking-v2'
-import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getVideoRequestDelayMinutes } from '@/lib/email/config'
 import { processVideoRequest } from '@/lib/pipeline/video-request'
@@ -145,28 +144,16 @@ async function triggerRanking(
     return
   }
 
-  await postRankingActions(supabase, applicationId, formSchemaId, result.data.tier)
+  await postRankingActions(supabase, applicationId)
 }
 
 /**
- * After ranking completes, sync qualified candidates to Google Sheets
- * and schedule a video request job for 24h later.
+ * After ranking completes, schedule a video request job (or send immediately when delay is 0).
  */
 async function postRankingActions(
   supabase: SupabaseClient,
-  applicationId: string,
-  formSchemaId: string,
-  tier: string
+  applicationId: string
 ): Promise<void> {
-  // Sync to Google Sheets for Top Match / Good Fit
-  if (tier === 'Top Match' || tier === 'Good Fit') {
-    try {
-      await syncQualifiedToSheets(supabase, applicationId, formSchemaId)
-    } catch (err) {
-      console.error(`Sheets sync failed for application ${applicationId}:`, err)
-    }
-  }
-
   const delayMinutes = getVideoRequestDelayMinutes()
   try {
     if (delayMinutes === 0) {
@@ -182,52 +169,6 @@ async function postRankingActions(
   } catch (err) {
     console.error(`Failed to process/schedule video request for ${applicationId}:`, err)
   }
-}
-
-async function syncQualifiedToSheets(
-  supabase: SupabaseClient,
-  applicationId: string,
-  formSchemaId: string
-): Promise<void> {
-  // Fetch the form schema to get the spreadsheet ID
-  const { data: formSchema } = await supabase
-    .from('form_schemas')
-    .select('sheets_spreadsheet_id')
-    .eq('id', formSchemaId)
-    .single()
-
-  if (!formSchema?.sheets_spreadsheet_id) {
-    console.warn(`No spreadsheet ID for form ${formSchemaId}, skipping sheets sync`)
-    return
-  }
-
-  // Fetch the full application data for sync
-  const { data: application } = await supabase
-    .from('applications')
-    .select('applicant_name, applicant_email, responses, ai_score, ai_match_tier, video_score, application_status, sheets_row_id')
-    .eq('id', applicationId)
-    .single()
-
-  if (!application) return
-
-  const rowId = await syncToGoogleSheets(
-    {
-      applicant_name: application.applicant_name,
-      applicant_email: application.applicant_email,
-      responses: application.responses as Record<string, unknown>,
-      ai_score: application.ai_score,
-      ai_match_tier: application.ai_match_tier,
-      video_score: application.video_score,
-      application_status: application.application_status,
-      sheets_row_id: application.sheets_row_id,
-    },
-    formSchema.sheets_spreadsheet_id
-  )
-
-  await supabase
-    .from('applications')
-    .update({ sheets_sync_status: 'synced', sheets_row_id: rowId })
-    .eq('id', applicationId)
 }
 
 // GET - Requires authentication, role-based filtering

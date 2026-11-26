@@ -1,6 +1,6 @@
 # HireDesk
 
-HireDesk is a hiring operations demo: upload a job description, generate a structured application form with AI, publish a public link, collect responses (no resume uploads), and rank candidates with a two-stage “auditor vs judge” scoring pipeline.
+HireDesk is a hiring operations demo: paste a job description, generate a structured application form with AI, publish a public link, collect responses (no resume uploads), and rank candidates with a two-stage “auditor vs judge” scoring pipeline.
 
 **Live demo:** _(add your Vercel URL)_
 
@@ -17,7 +17,7 @@ HireDesk is a hiring operations demo: upload a job description, generate a struc
 ```
 Hiring manager → create requisition → AI form schema → publish → /apply/[slug]
 Applicant → structured form → applications row (+ optional video)
-Dashboard → status pipeline, ranking v2, optional Sheets sync
+Dashboard → status pipeline, ranking v2, optional video collection
 ```
 
 Company-facing strings (consent, emails, metadata) come from `src/config/brand.ts` and `NEXT_PUBLIC_*` env vars.
@@ -46,7 +46,7 @@ See [`.env.example`](.env.example). Minimum for core flows:
 - `ANTHROPIC_API_KEY`
 - Brand: `NEXT_PUBLIC_COMPANY_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_PRIVACY_URL`
 
-Optional: SendGrid, Google Sheets (`GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_DRIVE_FOLDER_ID`), video analysis URL, cron secret.
+Optional: SendGrid, `CHRO_BOOKING_LINK`, cron secret.
 
 ## Scripts
 

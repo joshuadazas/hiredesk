@@ -60,6 +60,7 @@ export interface Database {
           slug: string
           schema: Json
           is_published: boolean
+          /** @deprecated Sheets sync removed; column retained for future migration */
           sheets_spreadsheet_id: string | null
         }
         Insert: {
@@ -103,7 +104,9 @@ export interface Database {
           video_url: string | null
           video_analysis: Json | null
           video_score: number | null
+          /** @deprecated Sheets sync removed; column retained for future migration */
           sheets_sync_status: 'pending' | 'synced' | 'failed'
+          /** @deprecated Sheets sync removed; column retained for future migration */
           sheets_row_id: number | null
           application_status: ApplicationStatus
         }

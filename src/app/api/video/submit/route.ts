@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
 import { resolveVideoToken } from '@/lib/video/token-auth'
 
-const MAX_ANALYSIS_RETRIES = 2
-
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
@@ -43,74 +41,9 @@ export async function POST(request: NextRequest) {
       throw updateError
     }
 
-    await analyzeVideoAndSync(adminClient, applicationId, videoUrl)
-
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error submitting video:', error)
     return NextResponse.json({ error: 'Failed to submit video' }, { status: 500 })
   }
-}
-
-async function analyzeVideoAndSync(
-  adminClient: ReturnType<typeof createAdminClient>,
-  applicationId: string,
-  videoUrl: string
-) {
-  const apiUrl = process.env.VIDEO_ANALYSIS_API_URL
-  if (!apiUrl) {
-    console.warn('VIDEO_ANALYSIS_API_URL not set, skipping video analysis')
-    await scheduleSheetsSyncJob(adminClient, applicationId)
-    return
-  }
-
-  for (let attempt = 1; attempt <= MAX_ANALYSIS_RETRIES; attempt++) {
-    try {
-      const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ video_url: videoUrl }),
-      })
-
-      if (response.ok) {
-        const analysis = await response.json()
-        const videoScore = Math.round(
-          analysis.pronunciation_metrics?.Overall ?? analysis.score ?? 0
-        )
-        await adminClient
-          .from('applications')
-          .update({
-            video_analysis: analysis,
-            video_score: videoScore || null,
-          })
-          .eq('id', applicationId)
-
-        await scheduleSheetsSyncJob(adminClient, applicationId)
-        return
-      }
-
-      console.error(
-        `Video analysis API returned ${response.status} (attempt ${attempt}/${MAX_ANALYSIS_RETRIES})`
-      )
-    } catch (err) {
-      console.error(
-        `Video analysis request failed (attempt ${attempt}/${MAX_ANALYSIS_RETRIES}):`,
-        err
-      )
-    }
-  }
-
-  console.error(`Video analysis failed after ${MAX_ANALYSIS_RETRIES} attempts for ${applicationId}`)
-  await scheduleSheetsSyncJob(adminClient, applicationId)
-}
-
-async function scheduleSheetsSyncJob(
-  adminClient: ReturnType<typeof createAdminClient>,
-  applicationId: string
-) {
-  await adminClient.from('scheduled_jobs').insert({
-    job_type: 'sheets_sync',
-    application_id: applicationId,
-    scheduled_at: new Date().toISOString(),
-  })
 }

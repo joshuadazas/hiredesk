@@ -32,7 +32,6 @@ import type {
   VideoAnalysisResult,
   AIReasoningData,
 } from '@/types/database'
-
 // ---------- Types ----------
 
 interface ApplicationRow {
@@ -63,7 +62,7 @@ interface ApplicationRow {
 
 const ITEMS_PER_PAGE = 10
 
-type SortField = 'name' | 'date' | 'ai_score' | 'video_score' | 'status'
+type SortField = 'name' | 'date' | 'ai_score' | 'status'
 type SortDir = 'asc' | 'desc'
 
 const TIER_STYLES: Record<string, { bg: string; text: string; dot: string }> = {
@@ -409,9 +408,6 @@ export default function ApplicationsPage() {
         case 'ai_score':
           cmp = (a.ai_score ?? -1) - (b.ai_score ?? -1)
           break
-        case 'video_score':
-          cmp = (a.video_score ?? -1) - (b.video_score ?? -1)
-          break
         case 'status': {
           const order: Record<ApplicationStatus, number> = {
             hired: 8,
@@ -686,9 +682,6 @@ export default function ApplicationsPage() {
                       <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">AI Tier</span>
                     </th>
                     <th className="text-left px-4 py-3">
-                      <SortHeader label="Video Score" field="video_score" currentSort={sortField} currentDir={sortDir} onSort={handleSort} />
-                    </th>
-                    <th className="text-left px-4 py-3">
                       <span className="text-xs font-medium text-gray-500 uppercase tracking-wider">Video Status</span>
                     </th>
                     <th className="text-left px-4 py-3">
@@ -749,9 +742,6 @@ export default function ApplicationsPage() {
                               {app.ranking_status === 'processing' ? 'Processing...' : 'Pending'}
                             </span>
                           )}
-                        </td>
-                        <td className="px-4 py-3">
-                          <ScoreBadge score={app.video_score ?? null} />
                         </td>
                         <td className="px-4 py-3">
                           <VideoStatusIndicator app={app} />

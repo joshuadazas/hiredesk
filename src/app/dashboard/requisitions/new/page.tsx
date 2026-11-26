@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -10,7 +10,6 @@ import { StepIndicator } from '@/components/ui/step-indicator'
 import {
   Loader2,
   Sparkles,
-  Upload,
   ArrowRight,
   Info,
   User,
@@ -21,12 +20,9 @@ import { useAuth } from '@/lib/auth-context'
 export default function NewRequisitionPage() {
   const router = useRouter()
   const { profile } = useAuth()
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const [loading, setLoading] = useState(false)
   const [generating, setGenerating] = useState(false)
-  const [pdfFile, setPdfFile] = useState<File | null>(null)
-  const [extractingPdf, setExtractingPdf] = useState(false)
 
   const [formData, setFormData] = useState({
     title: '',
@@ -82,27 +78,6 @@ export default function NewRequisitionPage() {
 
   const handleBlur = (field: string) => {
     setTouched(prev => ({ ...prev, [field]: true }))
-  }
-
-  const handlePdfUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setPdfFile(file)
-    setExtractingPdf(true)
-
-    try {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await fetch('/api/extract-pdf', { method: 'POST', body: fd })
-      const data = await res.json()
-      if (data.text) {
-        setFormData(prev => ({ ...prev, responsibilities: data.text, qualifications: '' }))
-      }
-    } catch (error) {
-      console.error('PDF extraction error:', error)
-    } finally {
-      setExtractingPdf(false)
-    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -195,7 +170,7 @@ export default function NewRequisitionPage() {
               Quick Start Guide
             </h3>
             <ol className="list-decimal list-inside text-sm text-blue-700 space-y-1 ml-1">
-              <li><span className="font-medium">Fill in the form</span> below with job details (paste text or upload PDF).</li>
+              <li><span className="font-medium">Fill in the form</span> below with job details (paste your job description).</li>
               <li>The AI will automatically generate application questions based on your description.</li>
             </ol>
           </div>
@@ -325,36 +300,6 @@ export default function NewRequisitionPage() {
                   </div>
                 </div>
 
-                {/* PDF Upload */}
-                <div className="pt-4 border-t border-gray-200">
-                  <Label className="mb-2 block">Upload Job Description PDF (optional)</Label>
-                  <div
-                    className="flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:bg-slate-50 transition-colors cursor-pointer"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <div className="space-y-1 text-center">
-                      {extractingPdf ? (
-                        <Loader2 className="mx-auto h-10 w-10 text-gray-400 animate-spin" />
-                      ) : (
-                        <Upload className="mx-auto h-10 w-10 text-gray-400" />
-                      )}
-                      <div className="flex text-sm text-gray-500">
-                        <span className="font-medium text-brand">Upload a file</span>
-                        <p className="pl-1">or drag and drop</p>
-                      </div>
-                      <p className="text-xs text-gray-400">
-                        {pdfFile ? pdfFile.name : 'PDF up to 10MB'}
-                      </p>
-                    </div>
-                  </div>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf"
-                    className="hidden"
-                    onChange={handlePdfUpload}
-                  />
-                </div>
               </div>
 
               {/* Right Column - Job Description (two sections) */}

@@ -70,9 +70,9 @@ export default function LandingPage() {
                 <div className="absolute -top-3 -left-3 w-8 h-8 bg-primary text-primary-foreground rounded-full flex items-center justify-center font-bold text-sm">
                   1
                 </div>
-                <h3 className="text-xl font-semibold mb-3">Upload your JD</h3>
+                <h3 className="text-xl font-semibold mb-3">Paste your job description</h3>
                 <p className="text-muted-foreground">
-                  Upload a PDF or paste your job description text. Our AI reads and understands the requirements.
+                  Paste your job description text. Our AI reads and understands the requirements.
                 </p>
               </div>
             </div>

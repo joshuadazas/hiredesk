@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
-import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import { sendInterviewSchedulingEmail, sendChroInterviewEmail, sendRejectionEmail } from '@/lib/email/service'
 import type { ApplicationStatus } from '@/types/database'
 
@@ -83,14 +82,11 @@ export async function PATCH(
       throw updateError
     }
 
-    // Re-sync to Google Sheets with the new status
     const { data: application } = await adminClient
       .from('applications')
       .select(`
-        applicant_name, applicant_email, responses, ai_score, ai_match_tier,
-        video_score, application_status, sheets_row_id,
+        applicant_name, applicant_email,
         form_schemas!inner (
-          sheets_spreadsheet_id,
           job_title,
           job_requisitions!inner ( hiring_manager, booking_link )
         )
@@ -100,30 +96,8 @@ export async function PATCH(
 
     if (application) {
       const formSchema = application.form_schemas as unknown as {
-        sheets_spreadsheet_id: string | null
         job_title: string
         job_requisitions: { hiring_manager: string; booking_link: string | null }
-      }
-
-      // Sheets sync
-      if (formSchema.sheets_spreadsheet_id && application.sheets_row_id) {
-        try {
-          await syncToGoogleSheets(
-            {
-              applicant_name: application.applicant_name,
-              applicant_email: application.applicant_email,
-              responses: application.responses as Record<string, unknown>,
-              ai_score: application.ai_score,
-              ai_match_tier: application.ai_match_tier,
-              video_score: application.video_score,
-              application_status: application.application_status,
-              sheets_row_id: application.sheets_row_id,
-            },
-            formSchema.sheets_spreadsheet_id
-          )
-        } catch (err) {
-          console.error(`Sheets sync failed after status update for ${id}:`, err)
-        }
       }
 
       // Email triggers for interview statuses

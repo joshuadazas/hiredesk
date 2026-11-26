@@ -29,6 +29,7 @@ import type {
   TextEvidenceAssessment,
   ToolAssessment,
 } from '@/types/database'
+import { features } from '@/config/features'
 
 // Raw shape from the video analysis API
 interface RawVideoAnalysis {
@@ -195,6 +196,42 @@ function ScoreCard({ label, score, icon }: { label: string; score: number; icon:
 function VideoAnalysisSection({ videoData, videoUrl }: { videoData: RawVideoAnalysis | null; videoUrl: string | null }) {
   const [showTranscript, setShowTranscript] = useState(false)
   const metrics = videoData?.pronunciation_metrics
+
+  if (!features.videoScoring) {
+    return (
+      <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">
+        <h2 className="text-sm font-semibold text-gray-900 mb-4 flex items-center gap-2">
+          <Video className="w-4 h-4 text-purple-600" />
+          Candidate Video
+        </h2>
+        {videoUrl ? (
+          <div className="space-y-4">
+            <video
+              src={videoUrl}
+              controls
+              className="w-full max-h-[360px] rounded-lg bg-black"
+              preload="metadata"
+            />
+            <a
+              href={videoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="inline-flex items-center gap-1.5 text-sm text-[#4F46E5] hover:text-[#4338CA] font-medium transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" />
+              Download video
+            </a>
+          </div>
+        ) : (
+          <div className="text-center py-8">
+            <Video className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+            <p className="text-sm text-gray-400">No video submitted</p>
+          </div>
+        )}
+      </div>
+    )
+  }
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6">

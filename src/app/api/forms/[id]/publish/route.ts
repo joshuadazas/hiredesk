@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
-import { createPipelineSpreadsheet } from '@/lib/sheets/sync'
 
 export async function POST(
   request: NextRequest,
@@ -79,18 +78,6 @@ export async function POST(
       .from('job_requisitions')
       .update({ status: 'published' })
       .eq('id', updatedForm.requisition_id)
-
-    // Create Google Spreadsheet for this job's hiring pipeline
-    try {
-      const spreadsheetId = await createPipelineSpreadsheet(updatedForm.job_title)
-      await adminClient
-        .from('form_schemas')
-        .update({ sheets_spreadsheet_id: spreadsheetId })
-        .eq('id', id)
-    } catch (sheetsError) {
-      // Log but don't fail the publish - spreadsheet can be created later
-      console.error('Failed to create pipeline spreadsheet:', sheetsError)
-    }
 
     const publicUrl = `${process.env.NEXT_PUBLIC_APP_URL || ''}/apply/${updatedForm.slug}`
 

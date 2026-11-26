@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
-import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import { processVideoRequest } from '@/lib/pipeline/video-request'
 import { verifyCronBearer } from '@/lib/auth/cron-auth'
 
@@ -64,11 +63,9 @@ export async function GET(request: NextRequest) {
         case 'video_request':
           await processVideoRequest(adminClient, job.application_id)
           break
-        case 'sheets_sync':
-          await processSheetsSync(adminClient, job.application_id)
-          break
         default:
-          throw new Error(`Unknown job type: ${job.job_type}`)
+          // Legacy job types from removed integrations — complete without action
+          break
       }
 
       await adminClient
@@ -95,47 +92,4 @@ export async function GET(request: NextRequest) {
   }
 
   return NextResponse.json({ processed, failed, total: jobs.length })
-}
-
-async function processSheetsSync(
-  adminClient: ReturnType<typeof createAdminClient>,
-  applicationId: string
-) {
-  const { data: application, error } = await adminClient
-    .from('applications')
-    .select(`
-      id, applicant_name, applicant_email, responses, ai_score, ai_match_tier,
-      video_score, application_status, sheets_row_id,
-      form_schemas!inner ( sheets_spreadsheet_id )
-    `)
-    .eq('id', applicationId)
-    .single()
-
-  if (error || !application) {
-    throw new Error(`Application not found: ${applicationId}`)
-  }
-
-  const formSchema = application.form_schemas as unknown as { sheets_spreadsheet_id: string | null }
-  if (!formSchema.sheets_spreadsheet_id) {
-    throw new Error(`No spreadsheet ID for application ${applicationId}`)
-  }
-
-  const rowId = await syncToGoogleSheets(
-    {
-      applicant_name: application.applicant_name,
-      applicant_email: application.applicant_email,
-      responses: application.responses as Record<string, unknown>,
-      ai_score: application.ai_score,
-      ai_match_tier: application.ai_match_tier,
-      video_score: application.video_score,
-      application_status: application.application_status,
-      sheets_row_id: application.sheets_row_id,
-    },
-    formSchema.sheets_spreadsheet_id
-  )
-
-  await adminClient
-    .from('applications')
-    .update({ sheets_sync_status: 'synced', sheets_row_id: rowId })
-    .eq('id', applicationId)
 }
