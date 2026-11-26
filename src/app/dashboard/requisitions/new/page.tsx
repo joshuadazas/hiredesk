@@ -274,7 +274,7 @@ export default function NewRequisitionPage() {
                       value={formData.booking_link}
                       onChange={e => setFormData(prev => ({ ...prev, booking_link: e.target.value }))}
                       onBlur={() => handleBlur('booking_link')}
-                      placeholder="https://calendly.com/hiring-manager/interview"
+                      placeholder="https://cal.com/your-name/interview"
                       className={`pl-10 ${getFieldError('booking_link') ? 'border-red-500' : ''}`}
                     />
                   </div>
@@ -339,7 +339,7 @@ export default function NewRequisitionPage() {
                         <Upload className="mx-auto h-10 w-10 text-gray-400" />
                       )}
                       <div className="flex text-sm text-gray-500">
-                        <span className="font-medium text-[#291960]">Upload a file</span>
+                        <span className="font-medium text-brand">Upload a file</span>
                         <p className="pl-1">or drag and drop</p>
                       </div>
                       <p className="text-xs text-gray-400">
@@ -416,7 +416,7 @@ export default function NewRequisitionPage() {
         {/* Footer Bar */}
         <div className="bg-slate-50 px-6 py-4 sm:px-8 flex items-center justify-between border-t border-gray-200">
           <div className="flex items-center space-x-1.5">
-            <div className="w-2 h-2 rounded-full bg-[#291960]" />
+            <div className="w-2 h-2 rounded-full bg-brand" />
             <div className="w-2 h-2 rounded-full bg-gray-300" />
             <div className="w-2 h-2 rounded-full bg-gray-300" />
           </div>
@@ -431,7 +431,7 @@ export default function NewRequisitionPage() {
             <Button
               onClick={handleSubmit}
               disabled={loading || generating || !isFormValid}
-              className="bg-[#291960] hover:bg-[#1a1040] text-white"
+              className="bg-brand hover:bg-brand-hover text-white"
             >
               {loading || generating ? (
                 <>

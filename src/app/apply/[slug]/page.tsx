@@ -9,6 +9,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Loader2, CheckCircle, AlertCircle } from 'lucide-react'
 import type { FormField, FormSchemaData } from '@/types/database'
+import { privacyDisclosure } from '@/config/brand'
+import { PrivacyConsentText } from '@/components/privacy-consent-text'
+import Link from 'next/link'
 
 interface FormData {
   id: string
@@ -100,7 +103,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
       const nameField = form?.schema.fields.find(f => f.type === 'text' && f.label.toLowerCase().includes('name'))
 
       // Add privacy acceptance to responses
-      const privacyDisclosureText = "I hereby authorize Ontop and its affiliated entities to collect, store, use, transfer, and process my personal data for the process of hiring. This means I authorize the international transfer of my personal data to jurisdictions where Ontop or its affiliates operate, in accordance with applicable data protection laws and Ontop's Privacy Policy. I understand that I may exercise my rights to access, rectify, update, or delete my data, and to revoke this authorization at any time, in accordance with Ontop's Data Processing Policy through our designated channel: https://ontop.privacy.saymine.io/Ontop-privacy."
+      const privacyDisclosureText = privacyDisclosure()
 
       const responsesWithPrivacy = {
         ...responses,
@@ -268,7 +271,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#291960] flex items-center justify-center">
+      <div className="min-h-screen bg-brand flex items-center justify-center">
         <Loader2 className="w-8 h-8 text-white animate-spin" />
       </div>
     )
@@ -276,7 +279,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
 
   if (error && !form) {
     return (
-      <div className="min-h-screen bg-[#291960] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-brand flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
@@ -290,7 +293,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-[#291960] flex items-center justify-center p-4">
+      <div className="min-h-screen bg-brand flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
@@ -308,7 +311,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
   }
 
   return (
-    <div className="min-h-screen bg-[#291960] py-8 px-4">
+    <div className="min-h-screen bg-brand py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <Card>
           <CardHeader className="text-center">
@@ -346,35 +349,9 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                     htmlFor="privacy-checkbox"
                     className="text-sm text-gray-700 cursor-pointer leading-relaxed"
                   >
-                    <span className="font-medium">Data Privacy Acknowledgement</span>
+                    <span className="font-medium">Data privacy acknowledgement</span>
                     <span className="text-red-500 ml-1">*</span>
-                    <p className="mt-2 text-gray-600">
-                      I hereby authorize Ontop and its affiliated entities to collect, store, use, transfer,
-                      and process my personal data for the process of hiring. This means I authorize the
-                      international transfer of my personal data to jurisdictions where Ontop or its affiliates
-                      operate, in accordance with applicable data protection laws and Ontop's{' '}
-                      <a
-                        href="https://ontop.privacy.saymine.io/Ontop-privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-purple-600 hover:text-purple-700 underline"
-                      >
-                        Privacy Policy
-                      </a>.
-                    </p>
-                    <p className="mt-2 text-gray-600">
-                      I understand that I may exercise my rights to access, rectify, update, or delete my data,
-                      and to revoke this authorization at any time, in accordance with Ontop's Data Processing
-                      Policy through our designated channel:{' '}
-                      <a
-                        href="https://ontop.privacy.saymine.io/Ontop-privacy"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-purple-600 hover:text-purple-700 underline"
-                      >
-                        https://ontop.privacy.saymine.io/Ontop-privacy
-                      </a>.
-                    </p>
+                    <PrivacyConsentText className="mt-2 text-gray-600" />
                   </label>
                 </div>
               </div>
@@ -382,7 +359,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
               <Button
                 type="submit"
                 disabled={submitting}
-                className="w-full bg-[#291960] hover:bg-[#1a1040]"
+                className="w-full bg-brand hover:bg-brand-hover"
               >
                 {submitting ? (
                   <>
@@ -394,6 +371,11 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
                 )}
               </Button>
             </form>
+            <p className="mt-6 text-center text-xs text-gray-500">
+              <Link href="/privacy" className="underline-offset-4 hover:underline hover:text-gray-700">
+                Privacy notice
+              </Link>
+            </p>
           </CardContent>
         </Card>
       </div>

@@ -159,8 +159,13 @@ export default function LandingPage() {
 
       {/* Footer */}
       <footer className="border-t py-8">
-        <div className="container mx-auto px-6 text-center text-muted-foreground text-sm">
-          © {new Date().getFullYear()} HireDesk. Built for better hiring.
+        <div className="container mx-auto px-6 text-center text-muted-foreground text-sm space-y-2">
+          <p>
+            <Link href="/privacy" className="underline-offset-4 hover:underline hover:text-foreground">
+              Privacy
+            </Link>
+          </p>
+          <p>© {new Date().getFullYear()} HireDesk. Built for better hiring.</p>
         </div>
       </footer>
     </div>

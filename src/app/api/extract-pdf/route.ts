@@ -1,7 +1,5 @@
 // DEPRECATED: PDF upload feature excluded from v1 (2026-01-14)
 // Kept for potential future re-implementation
-// See: Notion spec US-03 - https://www.notion.so/ontopai/2e74648927368083868dc1264f715706
-
 import { NextRequest, NextResponse } from 'next/server'
 
 const LLAMA_CLOUD_API_URL = 'https://api.cloud.llamaindex.ai/api/v1/parsing'

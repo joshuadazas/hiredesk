@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# HireDesk
 
-## Getting Started
+HireDesk is a hiring operations demo: upload a job description, generate a structured application form with AI, publish a public link, collect responses (no resume uploads), and rank candidates with a two-stage “auditor vs judge” scoring pipeline.
 
-First, run the development server:
+**Live demo:** _(add your Vercel URL)_
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+- **Framework:** Next.js 16 (App Router), React 19, Tailwind CSS, shadcn/ui
+- **Database / auth:** Supabase (PostgreSQL + RLS)
+- **AI:** OpenAI (form generation and ranking; see `docs/specs/03-anthropic-migration.md` for planned Anthropic move)
+- **Email:** SendGrid (optional; sandbox mode for local testing)
+- **Hosting:** Vercel
+
+## Architecture (high level)
+
+```
+Hiring manager → create requisition → AI form schema → publish → /apply/[slug]
+Applicant → structured form → applications row (+ optional video)
+Dashboard → status pipeline, ranking v2, optional Sheets sync
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Company-facing strings (consent, emails, metadata) come from `src/config/brand.ts` and `NEXT_PUBLIC_*` env vars.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Local setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Copy env: `cp .env.example .env.local` and fill Supabase keys plus any integrations you need.
+2. Apply SQL migrations from the repo root (`supabase-schema.sql`, `supabase-auth-migration.sql`, and any files under `supabase/migrations` when present).
+3. Install and run:
 
-## Learn More
+```bash
+npm install
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Environment variables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+See [`.env.example`](.env.example). Minimum for core flows:
 
-## Deploy on Vercel
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `OPENAI_API_KEY`
+- Brand: `NEXT_PUBLIC_COMPANY_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_PRIVACY_URL`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Optional: SendGrid, Google Sheets (`GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_DRIVE_FOLDER_ID`), video analysis URL, cron secret.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+- `npm run list-requisitions` / `npm run re-rank` — batch re-ranking (see [`scripts/README.md`](scripts/README.md))
+- `npm run lint` / `npm run build` — CI-style checks
+
+## Demo disclaimer
+
+This repository is intended as a **demonstration**. Do not submit real candidate PII. Consent copy and [`/privacy`](http://localhost:3000/privacy) describe demo data handling.
+
+## Licence
+
+All rights reserved unless you add an explicit licence file.

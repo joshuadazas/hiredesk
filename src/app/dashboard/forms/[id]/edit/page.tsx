@@ -323,7 +323,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
             {/* Header */}
             <div className="bg-gray-50 border-b border-gray-200 px-6 py-4 flex justify-between items-center">
               <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#291960]" />
+                <Sparkles className="w-4 h-4 text-brand" />
                 Generated Form Fields
               </h3>
               <div className="flex gap-2">
@@ -338,7 +338,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
                 </Button>
                 <Button
                   size="sm"
-                  className="text-xs bg-indigo-50 text-[#291960] border-transparent hover:bg-indigo-100"
+                  className="text-xs bg-indigo-50 text-brand border-transparent hover:bg-indigo-100"
                   variant="outline"
                   onClick={() => setShowAddField(true)}
                 >
@@ -361,7 +361,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
                       aiField
                         ? 'border-blue-100 bg-blue-50/30'
                         : 'border-transparent hover:border-gray-200 hover:bg-gray-50'
-                    } ${isEditing ? 'ring-2 ring-[#291960] border-[#291960]' : ''}`}
+                    } ${isEditing ? 'ring-2 ring-brand border-brand' : ''}`}
                   >
                     {/* Drag handle */}
                     {!isEditing && (
@@ -619,7 +619,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
               <div className="pt-4 border-t border-gray-200">
                 <Link
                   href={form.requisition_id ? `/dashboard/requisitions/${form.requisition_id}` : '/dashboard'}
-                  className="w-full flex items-center justify-center gap-2 text-sm text-[#291960] hover:text-[#1a1040] font-medium"
+                  className="w-full flex items-center justify-center gap-2 text-sm text-brand hover:text-brand-hover font-medium"
                 >
                   <Pencil className="w-3.5 h-3.5" />
                   See or Edit Job Details
@@ -641,7 +641,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
             <div className="flex flex-col gap-3">
               {!form.is_published && (
                 <Button
-                  className="w-full bg-[#291960] hover:bg-[#1a1040] text-white shadow-lg shadow-indigo-500/30"
+                  className="w-full bg-brand hover:bg-brand-hover text-white shadow-lg shadow-indigo-500/30"
                   onClick={handlePublish}
                   disabled={publishing || saving}
                 >
@@ -680,7 +680,7 @@ export default function EditFormPage({ params }: { params: Promise<{ id: string 
       {/* Step dots */}
       <div className="flex justify-center mt-8 gap-2">
         <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
-        <div className="w-2.5 h-2.5 rounded-full bg-[#291960]" />
+        <div className="w-2.5 h-2.5 rounded-full bg-brand" />
         <div className="w-2.5 h-2.5 rounded-full bg-gray-300" />
       </div>
     </div>

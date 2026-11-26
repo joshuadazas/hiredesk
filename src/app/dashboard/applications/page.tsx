@@ -161,9 +161,9 @@ function SortHeader({
       className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 uppercase tracking-wider hover:text-gray-900 transition-colors group"
     >
       {label}
-      <span className={`flex flex-col ${active ? 'text-[#291960]' : 'text-gray-300 group-hover:text-gray-400'}`}>
-        <ChevronUp className={`w-3 h-3 -mb-1 ${active && currentDir === 'asc' ? 'text-[#291960]' : ''}`} />
-        <ChevronDown className={`w-3 h-3 ${active && currentDir === 'desc' ? 'text-[#291960]' : ''}`} />
+      <span className={`flex flex-col ${active ? 'text-brand' : 'text-gray-300 group-hover:text-gray-400'}`}>
+        <ChevronUp className={`w-3 h-3 -mb-1 ${active && currentDir === 'asc' ? 'text-brand' : ''}`} />
+        <ChevronDown className={`w-3 h-3 ${active && currentDir === 'desc' ? 'text-brand' : ''}`} />
       </span>
     </button>
   )
@@ -572,7 +572,7 @@ export default function ApplicationsPage() {
               placeholder="Search by name or email..."
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1) }}
-              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#291960] focus:border-transparent"
+              className="w-full pl-9 pr-4 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand focus:border-transparent"
             />
           </div>
 
@@ -580,7 +580,7 @@ export default function ApplicationsPage() {
           <select
             value={filterTier}
             onChange={e => { setFilterTier(e.target.value); setPage(1) }}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#291960] bg-white"
+            className="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand bg-white"
           >
             <option value="all">All Tiers</option>
             <option value="Top Match">Top Match</option>
@@ -593,7 +593,7 @@ export default function ApplicationsPage() {
           <select
             value={filterStatus}
             onChange={e => { setFilterStatus(e.target.value); setPage(1) }}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-[#291960] bg-white"
+            className="text-sm border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand bg-white"
           >
             <option value="all">All Statuses</option>
             <option value="application_received">Application Received</option>
@@ -615,7 +615,7 @@ export default function ApplicationsPage() {
           <select
             value={bulkStatus}
             onChange={e => setBulkStatus(e.target.value as ApplicationStatus | '')}
-            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#291960] bg-white"
+            className="text-sm border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand bg-white"
           >
             <option value="">Change status to...</option>
             {ALL_STATUSES.map(s => (
@@ -625,7 +625,7 @@ export default function ApplicationsPage() {
           <button
             onClick={handleBulkStatusChange}
             disabled={!bulkStatus || bulkUpdating}
-            className="text-sm bg-[#291960] text-white px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 hover:bg-[#1a1040]"
+            className="text-sm bg-brand text-white px-3 py-1.5 rounded-lg font-medium disabled:opacity-50 hover:bg-brand-hover"
           >
             {bulkUpdating ? 'Applying...' : 'Apply'}
           </button>
@@ -767,7 +767,7 @@ export default function ApplicationsPage() {
                           <div className="flex items-center gap-1">
                             <Link
                               href={`/dashboard/applications/${app.id}`}
-                              className="text-gray-400 hover:text-[#291960] transition-colors p-1 rounded inline-block"
+                              className="text-gray-400 hover:text-brand transition-colors p-1 rounded inline-block"
                               title="View details"
                             >
                               <Eye className="w-4 h-4" />
@@ -810,7 +810,7 @@ export default function ApplicationsPage() {
                     onClick={() => setPage(p)}
                     className={`w-8 h-8 rounded-lg text-sm font-medium transition-colors ${
                       page === p
-                        ? 'bg-[#291960] text-white'
+                        ? 'bg-brand text-white'
                         : 'text-gray-600 hover:bg-gray-100'
                     }`}
                   >

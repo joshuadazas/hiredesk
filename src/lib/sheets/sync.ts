@@ -1,6 +1,12 @@
 import { google } from 'googleapis'
 
-const DRIVE_FOLDER_ID = '1WqofBSUG7qn7HAy8MxcLuMnabGPXfHqG'
+function getDriveFolderId(): string {
+  const id = process.env.GOOGLE_DRIVE_FOLDER_ID
+  if (!id) {
+    throw new Error('GOOGLE_DRIVE_FOLDER_ID environment variable is not set')
+  }
+  return id
+}
 
 const HEADERS = [
   'Name',
@@ -42,7 +48,7 @@ export async function createPipelineSpreadsheet(jobTitle: string): Promise<strin
     requestBody: {
       name: `Hiring Pipeline - ${jobTitle}`,
       mimeType: 'application/vnd.google-apps.spreadsheet',
-      parents: [DRIVE_FOLDER_ID],
+      parents: [getDriveFolderId()],
     },
   })
 

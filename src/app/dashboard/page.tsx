@@ -212,7 +212,7 @@ export default function DashboardPage() {
         </div>
         <div className="mt-4 md:mt-0">
           <Link href="/dashboard/requisitions/new">
-            <Button className="bg-[#291960] hover:bg-[#1a1040] text-white shadow-sm">
+            <Button className="bg-brand hover:bg-brand-hover text-white shadow-sm">
               <Plus className="w-4 h-4 mr-2" />
               Create a New Requisition
             </Button>
@@ -252,7 +252,7 @@ export default function DashboardPage() {
           <div className="px-6 py-5 border-b border-gray-200 flex justify-between items-center">
             <h3 className="text-lg font-medium text-gray-900">Active Requisitions</h3>
             {isAdmin && (
-              <Link href="/dashboard/applications" className="text-[#291960] text-sm font-medium hover:text-[#1a1040]">
+              <Link href="/dashboard/applications" className="text-brand text-sm font-medium hover:text-brand-hover">
                 View All Applications
               </Link>
             )}
@@ -287,7 +287,7 @@ export default function DashboardPage() {
                                 })
                               }
                             }}
-                            className="w-4 h-4 rounded border-gray-300 text-[#291960] cursor-pointer"
+                            className="w-4 h-4 rounded border-gray-300 text-brand cursor-pointer"
                           />
                         </th>
                       )}
@@ -320,7 +320,7 @@ export default function DashboardPage() {
                                     return next
                                   })
                                 }}
-                                className="w-4 h-4 rounded border-gray-300 text-[#291960] cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 text-brand cursor-pointer"
                               />
                             </td>
                           )}
@@ -332,7 +332,7 @@ export default function DashboardPage() {
                               <div className="ml-4">
                                 <Link
                                   href={`/dashboard/applications?requisition_id=${req.id}`}
-                                  className="text-sm font-medium text-gray-900 hover:text-[#291960] transition-colors"
+                                  className="text-sm font-medium text-gray-900 hover:text-brand transition-colors"
                                 >
                                   {req.title}
                                 </Link>
@@ -401,7 +401,7 @@ export default function DashboardPage() {
                               <button
                                 onClick={() => handlePublish(req.form_schemas![0].id)}
                                 disabled={publishing === req.form_schemas![0].id}
-                                className="text-[#291960] hover:text-[#1a1040] text-sm font-medium disabled:opacity-50"
+                                className="text-brand hover:text-brand-hover text-sm font-medium disabled:opacity-50"
                               >
                                 {publishing === req.form_schemas![0].id ? (
                                   <Loader2 className="w-4 h-4 inline animate-spin" />
@@ -413,7 +413,7 @@ export default function DashboardPage() {
                             {hasForm && (
                               <Link
                                 href={`/dashboard/forms/${req.form_schemas![0].id}/edit`}
-                                className="text-[#291960] hover:text-[#1a1040] font-medium"
+                                className="text-brand hover:text-brand-hover font-medium"
                               >
                                 Manage
                               </Link>
@@ -450,7 +450,7 @@ export default function DashboardPage() {
                         onClick={() => setCurrentPage(page)}
                         className={`relative inline-flex items-center px-4 py-2 border text-sm font-medium ${
                           page === currentPage
-                            ? 'z-10 bg-indigo-50 border-[#291960] text-[#291960]'
+                            ? 'z-10 bg-indigo-50 border-brand text-brand'
                             : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
                         }`}
                       >

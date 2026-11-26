@@ -5,8 +5,8 @@
  * Re-runs the AI evaluation logic for all applications of a specific job requisition.
  * This is useful after changes to the ranking algorithm to apply new logic retroactively.
  *
- * The script updates applications in the database, which triggers the n8n workflow
- * that syncs data to Google Sheets automatically.
+ * The script updates applications in the database in place (scores and tiers).
+ * Optional Google Sheets sync is handled in-app when configured; see `src/lib/sheets/sync.ts`.
  *
  * Usage:
  *   npx tsx scripts/re-rank-applications.ts <requisition-id>
@@ -277,7 +277,7 @@ async function reRankApplications(requisitionId: string) {
   }
 
   console.log('\n✅ Re-ranking complete!')
-  console.log('📤 n8n workflow will sync updates to Google Sheets automatically\n')
+  console.log('Tip: run a sheets sync cron or publish flow if you use Google Sheets integration.\n')
 }
 
 // Main execution

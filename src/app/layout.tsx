@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { AuthProvider } from "@/lib/auth-context";
+import { brand } from "@/config/brand";
 import "./globals.css";
 
 const inter = Inter({
@@ -10,8 +11,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "HireDesk - AI-Powered Job Application Forms",
-  description: "Generate structured job application forms from job descriptions in seconds",
+  title: `${brand.productName} — AI-powered job application forms`,
+  description: `Generate structured application forms from job descriptions for ${brand.companyName}.`,
 };
 
 export default function RootLayout({

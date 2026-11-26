@@ -75,7 +75,7 @@ npm run re-rank <requisition-id>
 1. Fetches all applications for the specified requisition
 2. Re-runs the new V2 ranking logic for each application
 3. Updates the database with new scores, tiers, and salary screening results
-4. **Triggers n8n workflow** to sync updates to Google Sheets automatically
+4. Persists updates in Supabase (optional Sheets sync via in-app integration when configured)
 5. Shows detailed before/after comparison
 
 **Output:**
@@ -105,7 +105,7 @@ npx tsx scripts/batch-rank-applications.ts [--pending | --rerank | --all]
 **What it does:**
 1. Fetches applications based on mode
 2. Applies V2 ranking logic with salary screening
-3. Updates database (triggers n8n → Google Sheets sync)
+3. Updates database (Sheets sync runs separately when enabled)
 4. Shows tier distribution summary
 
 **Use cases:**
@@ -152,14 +152,9 @@ npx tsx scripts/batch-rank-applications.ts [--pending | --rerank | --all]
 
 ---
 
-## Integration with n8n and Google Sheets
+## Google Sheets (optional)
 
-All scripts update the `applications` table in Supabase. Your n8n workflow is configured to:
-
-1. **Trigger**: Listen for UPDATE events on the `applications` table
-2. **Action**: Send updated application data to Google Sheets
-
-**No additional configuration needed** - updates happen automatically when scripts run.
+When `GOOGLE_SERVICE_ACCOUNT_KEY` and `GOOGLE_DRIVE_FOLDER_ID` are set, the app can create and update hiring pipeline sheets from API routes and cron jobs. These scripts only update Supabase; run sync jobs separately if you use Sheets.
 
 ---
 
@@ -196,7 +191,7 @@ npx tsx scripts/batch-rank-applications.ts --rerank
 
 **Step 3:** Verify results
 - Check console output for score changes
-- Verify Google Sheets received updates via n8n
+- Verify Google Sheets received updates if sync is enabled
 
 ---
 
@@ -214,8 +209,8 @@ The requisition doesn't have a job description. Add JD text in the dashboard fir
 - Check OpenAI API rate limits
 
 ### Updates not appearing in Google Sheets
-- Verify n8n workflow is active
-- Check n8n logs for errors
+- Verify Sheets sync cron or publish hooks if used
+- Check application logs for sync errors
 - Confirm Supabase webhook is properly configured
 
 ---
@@ -235,4 +230,4 @@ The requisition doesn't have a job description. Add JD text in the dashboard fir
 - **Rate Limiting**: Scripts include 500ms delays between API calls to avoid throttling
 - **Safety**: All scripts use service role key to bypass RLS (required for bulk operations)
 - **Idempotent**: Safe to run multiple times - will re-evaluate with latest logic
-- **Database Impact**: Updates trigger n8n webhooks for each application
+- **Database Impact**: Each update is persisted in Supabase; Sheets sync is separate

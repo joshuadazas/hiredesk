@@ -467,6 +467,12 @@ export default function SignUpPage() {
           )}
         </div>
       </main>
+
+      <footer className="p-6 text-center text-sm text-muted-foreground">
+        <Link href="/privacy" className="underline-offset-4 hover:underline hover:text-foreground">
+          Privacy
+        </Link>
+      </footer>
     </div>
   )
 }

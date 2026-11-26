@@ -109,7 +109,7 @@ export default function FormPublishedPage({
           <label className="block text-left text-sm font-medium text-gray-700 mb-2 ml-1">
             Shareable Link
           </label>
-          <div className="flex shadow-sm rounded-lg overflow-hidden border border-gray-200 focus-within:ring-2 focus-within:ring-[#291960] focus-within:border-[#291960] transition-all">
+          <div className="flex shadow-sm rounded-lg overflow-hidden border border-gray-200 focus-within:ring-2 focus-within:ring-brand focus-within:border-brand transition-all">
             <div className="bg-gray-50 px-4 py-3 flex items-center border-r border-gray-200">
               <LinkIcon className="w-5 h-5 text-gray-400" />
             </div>
@@ -122,7 +122,7 @@ export default function FormPublishedPage({
             />
             <button
               onClick={handleCopy}
-              className="bg-white hover:bg-gray-50 border-l border-gray-200 px-4 py-2 flex items-center gap-2 text-[#291960] font-medium transition-colors group"
+              className="bg-white hover:bg-gray-50 border-l border-gray-200 px-4 py-2 flex items-center gap-2 text-brand font-medium transition-colors group"
             >
               {copied ? (
                 <>
@@ -143,7 +143,7 @@ export default function FormPublishedPage({
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
           <Button
             onClick={() => router.push('/dashboard')}
-            className="bg-[#291960] hover:bg-[#1a1040] text-white px-6 py-3 h-auto min-w-[140px]"
+            className="bg-brand hover:bg-brand-hover text-white px-6 py-3 h-auto min-w-[140px]"
           >
             Close
           </Button>
@@ -151,7 +151,7 @@ export default function FormPublishedPage({
             <Link
               href={`/apply/${slug}`}
               target="_blank"
-              className="group flex items-center gap-2 text-gray-600 hover:text-[#291960] font-medium transition-colors px-4 py-2 rounded-lg hover:bg-gray-50"
+              className="group flex items-center gap-2 text-gray-600 hover:text-brand font-medium transition-colors px-4 py-2 rounded-lg hover:bg-gray-50"
             >
               View Application Form
               <ExternalLink className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
