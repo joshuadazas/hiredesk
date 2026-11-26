@@ -89,6 +89,7 @@ export interface Database {
         Row: {
           id: string
           created_at: string
+          updated_at: string
           form_schema_id: string
           applicant_email: string
           applicant_name: string
@@ -109,6 +110,7 @@ export interface Database {
         Insert: {
           id?: string
           created_at?: string
+          updated_at?: string
           form_schema_id: string
           applicant_email: string
           applicant_name: string
@@ -129,6 +131,7 @@ export interface Database {
         Update: {
           id?: string
           created_at?: string
+          updated_at?: string
           form_schema_id?: string
           applicant_email?: string
           applicant_name?: string

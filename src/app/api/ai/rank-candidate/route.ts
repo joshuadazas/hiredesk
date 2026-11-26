@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { rankCandidateV2Safe } from '@/lib/ai/ranking-v2';
+import { buildBudgetContext } from '@/lib/forms/budget-context';
 
 export async function POST(request: NextRequest) {
   try {
@@ -106,10 +107,10 @@ export async function POST(request: NextRequest) {
       jdText,
       candidateResponses: application.responses as Record<string, unknown>,
       formFields: formSchema.fields,
-      budgetContext: requisition.salary_min && requisition.salary_max ? {
-        salary_min: requisition.salary_min,
-        salary_max: requisition.salary_max,
-      } : undefined,
+      budgetContext: buildBudgetContext(
+        requisition.salary_min,
+        requisition.salary_max
+      ),
     });
 
     if (!result.success) {

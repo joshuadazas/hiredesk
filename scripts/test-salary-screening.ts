@@ -1,118 +1,29 @@
 /**
  * Test script for salary screening functionality
  * Run with: npx tsx scripts/test-salary-screening.ts
- *
- * Tests the salary screening logic without making API calls
  */
 
-// We need to inline the screening function since it's not exported
-// This mirrors the implementation in ranking-v2.ts
-
-interface SalaryScreeningResult {
-  performed: boolean;
-  withinBudget: boolean | null;
-  candidateExpectation: number | null;
-  budgetMax: number | null;
-  overBudgetAmount: number | null;
-  overBudgetPercentage: number | null;
-  reason: string;
-  autoRejected: boolean;
-}
+import { screenSalaryExpectation } from '../src/lib/ai/ranking-v2'
+import type { SalaryScreeningResult } from '../src/lib/ai/schemas'
 
 interface FormField {
-  id: string;
-  label: string;
-  type: string;
-  options?: string[] | null;
+  id: string
+  label: string
+  type: string
+  options?: string[] | null
 }
 
 interface BudgetContext {
-  salary_min: number;
-  salary_max: number;
+  salary_min: number
+  salary_max: number
 }
-
-function screenSalaryExpectation(
-  responses: Record<string, unknown>,
-  fields: FormField[],
-  budget?: BudgetContext
-): SalaryScreeningResult {
-  const defaultResult: SalaryScreeningResult = {
-    performed: false,
-    withinBudget: null,
-    candidateExpectation: null,
-    budgetMax: null,
-    overBudgetAmount: null,
-    overBudgetPercentage: null,
-    reason: '',
-    autoRejected: false,
-  };
-
-  // Find salary field in form
-  const salaryField = fields.find(
-    f => f.type === 'salary' || f.label.toLowerCase().includes('salary expectation')
-  );
-
-  if (!salaryField) {
-    return { ...defaultResult, reason: 'No salary field in form' };
-  }
-
-  // Get candidate's salary expectation
-  const rawValue = responses[salaryField.id];
-  if (rawValue === undefined || rawValue === null || rawValue === '') {
-    return { ...defaultResult, reason: 'Candidate did not provide salary expectation' };
-  }
-
-  const candidateExpectation = typeof rawValue === 'number'
-    ? rawValue
-    : parseFloat(String(rawValue));
-
-  if (isNaN(candidateExpectation)) {
-    return { ...defaultResult, reason: 'Invalid salary expectation value' };
-  }
-
-  // Check if budget is defined
-  if (!budget || !budget.salary_max) {
-    return {
-      ...defaultResult,
-      performed: true,
-      candidateExpectation,
-      reason: 'No budget defined for position',
-    };
-  }
-
-  // Perform comparison
-  const withinBudget = candidateExpectation <= budget.salary_max;
-  const overBudgetAmount = withinBudget ? null : candidateExpectation - budget.salary_max;
-  const overBudgetPercentage = withinBudget ? null :
-    Math.round(((candidateExpectation - budget.salary_max) / budget.salary_max) * 100);
-
-  // Auto-reject if more than 10% over budget
-  const autoRejected = !withinBudget && (overBudgetPercentage ?? 0) > 10;
-
-  return {
-    performed: true,
-    withinBudget,
-    candidateExpectation,
-    budgetMax: budget.salary_max,
-    overBudgetAmount,
-    overBudgetPercentage,
-    reason: withinBudget
-      ? `Salary expectation ($${candidateExpectation.toLocaleString()}) within budget ($${budget.salary_max.toLocaleString()})`
-      : `Salary expectation ($${candidateExpectation.toLocaleString()}) exceeds budget ($${budget.salary_max.toLocaleString()}) by ${overBudgetPercentage}%`,
-    autoRejected,
-  };
-}
-
-// ============================================
-// TEST CASES
-// ============================================
 
 interface TestCase {
-  name: string;
-  responses: Record<string, unknown>;
-  fields: FormField[];
-  budget: BudgetContext | undefined;
-  expected: Partial<SalaryScreeningResult>;
+  name: string
+  responses: Record<string, unknown>
+  fields: FormField[]
+  budget: BudgetContext | undefined
+  expected: Partial<SalaryScreeningResult>
 }
 
 const testCases: TestCase[] = [
@@ -145,11 +56,25 @@ const testCases: TestCase[] = [
     expected: { withinBudget: false, autoRejected: false, performed: true, overBudgetPercentage: 10 },
   },
   {
+    name: 'Over budget by 11% (auto-reject)',
+    responses: { salary_expectation: 3330 },
+    fields: [{ id: 'salary_expectation', type: 'salary', label: 'Salary Expectation' }],
+    budget: { salary_min: 0, salary_max: 3000 },
+    expected: { withinBudget: false, autoRejected: true, performed: true, overBudgetPercentage: 11 },
+  },
+  {
     name: 'Over budget by 20% - auto reject',
     responses: { salary_expectation: 6000 },
     fields: [{ id: 'salary_expectation', type: 'salary', label: 'Salary Expectation' }],
     budget: { salary_min: 3000, salary_max: 5000 },
     expected: { withinBudget: false, autoRejected: true, performed: true, overBudgetPercentage: 20 },
+  },
+  {
+    name: 'salary_min zero: expectation over max by >10%',
+    responses: { salary_expectation: 4000 },
+    fields: [{ id: 'salary_expectation', type: 'salary', label: 'Salary Expectation' }],
+    budget: { salary_min: 0, salary_max: 3000 },
+    expected: { withinBudget: false, autoRejected: true, performed: true, overBudgetPercentage: 33 },
   },
   {
     name: 'No budget defined',
@@ -200,53 +125,49 @@ const testCases: TestCase[] = [
     budget: { salary_min: 3000, salary_max: 5000 },
     expected: { withinBudget: true, autoRejected: false, performed: true },
   },
-];
+]
 
-// ============================================
-// RUN TESTS
-// ============================================
+console.log('\n🧪 SALARY SCREENING TEST SUITE\n')
+console.log('━'.repeat(70))
 
-console.log('\n🧪 SALARY SCREENING TEST SUITE\n');
-console.log('━'.repeat(70));
-
-let passed = 0;
-let failed = 0;
+let passed = 0
+let failed = 0
 
 for (const tc of testCases) {
-  const result = screenSalaryExpectation(tc.responses, tc.fields, tc.budget);
+  const result = screenSalaryExpectation(tc.responses, tc.fields, tc.budget)
 
-  let testPassed = true;
-  const mismatches: string[] = [];
+  let testPassed = true
+  const mismatches: string[] = []
 
-  // Check expected values
   for (const [key, expectedValue] of Object.entries(tc.expected)) {
-    const actualValue = result[key as keyof SalaryScreeningResult];
+    const actualValue = result[key as keyof SalaryScreeningResult]
     if (actualValue !== expectedValue) {
-      testPassed = false;
-      mismatches.push(`${key}: expected ${expectedValue}, got ${actualValue}`);
+      testPassed = false
+      mismatches.push(`${key}: expected ${expectedValue}, got ${actualValue}`)
     }
   }
 
   if (testPassed) {
-    console.log(`\n✅ ${tc.name}`);
-    passed++;
+    console.log(`\n✅ ${tc.name}`)
+    passed++
   } else {
-    console.log(`\n❌ ${tc.name}`);
-    mismatches.forEach(m => console.log(`   - ${m}`));
-    failed++;
+    console.log(`\n❌ ${tc.name}`)
+    mismatches.forEach((m) => console.log(`   - ${m}`))
+    failed++
   }
 
-  // Show result details for debugging
-  console.log(`   Result: performed=${result.performed}, withinBudget=${result.withinBudget}, autoRejected=${result.autoRejected}`);
+  console.log(
+    `   Result: performed=${result.performed}, withinBudget=${result.withinBudget}, autoRejected=${result.autoRejected}`
+  )
   if (result.overBudgetPercentage !== null) {
-    console.log(`   Over budget by: ${result.overBudgetPercentage}%`);
+    console.log(`   Over budget by: ${result.overBudgetPercentage}%`)
   }
-  console.log(`   Reason: ${result.reason || '(none)'}`);
+  console.log(`   Reason: ${result.reason || '(none)'}`)
 }
 
-console.log('\n' + '━'.repeat(70));
-console.log(`\n📊 RESULTS: ${passed} passed, ${failed} failed\n`);
+console.log('\n' + '━'.repeat(70))
+console.log(`\n📊 RESULTS: ${passed} passed, ${failed} failed\n`)
 
 if (failed > 0) {
-  process.exit(1);
+  process.exit(1)
 }

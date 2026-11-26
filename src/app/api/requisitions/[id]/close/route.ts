@@ -102,6 +102,13 @@ export async function POST(
 
     if (closeError) throw closeError
 
+    const { error: unpublishError } = await adminClient
+      .from('form_schemas')
+      .update({ is_published: false })
+      .eq('requisition_id', id)
+
+    if (unpublishError) throw unpublishError
+
     // Reject all non-hired, non-rejected applicants
     if (toReject.length > 0) {
       const { error: rejectError } = await adminClient

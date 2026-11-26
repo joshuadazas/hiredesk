@@ -281,6 +281,10 @@ export const SCORING_CONFIG_V2 = {
     average: 45,    // middle
     lowFit: 0,      // bottom
   },
+
+  salary: {
+    autoRejectOverBudgetPct: 10,
+  },
 } as const;
 
 // ============================================

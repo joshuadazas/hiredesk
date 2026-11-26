@@ -35,7 +35,7 @@ export async function POST(
       .from('form_schemas')
       .select(`
         *,
-        job_requisitions!inner (user_id)
+        job_requisitions!inner (user_id, status)
       `)
       .eq('id', id)
       .single()
@@ -47,12 +47,20 @@ export async function POST(
       )
     }
 
-    // Check permission: must be owner or admin
-    const isOwner = form.job_requisitions?.user_id === user.id
+    const requisition = form.job_requisitions as { user_id: string; status: string }
+
+    const isOwner = requisition.user_id === user.id
     if (!isOwner && !isAdmin) {
       return NextResponse.json(
         { error: 'You do not have permission to publish this form' },
         { status: 403 }
+      )
+    }
+
+    if (requisition.status === 'closed') {
+      return NextResponse.json(
+        { error: 'Cannot publish a form for a closed requisition' },
+        { status: 409 }
       )
     }
 

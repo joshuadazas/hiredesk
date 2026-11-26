@@ -328,7 +328,7 @@ function deriveRecommendation(tier: CandidateRankingResultV2['tier']): Candidate
 // SALARY SCREENING
 // ============================================
 
-function screenSalaryExpectation(
+export function screenSalaryExpectation(
   responses: Record<string, unknown>,
   fields: RankCandidateInputV2['formFields'],
   budget?: RankCandidateInputV2['budgetContext']
@@ -384,8 +384,9 @@ function screenSalaryExpectation(
   const overBudgetPercentage = withinBudget ? null :
     Math.round(((candidateExpectation - budget.salary_max) / budget.salary_max) * 100);
 
-  // Auto-reject if more than 10% over budget
-  const autoRejected = !withinBudget && (overBudgetPercentage ?? 0) > 10;
+  const { autoRejectOverBudgetPct } = SCORING_CONFIG_V2.salary
+  const autoRejected =
+    !withinBudget && (overBudgetPercentage ?? 0) > autoRejectOverBudgetPct
 
   return {
     performed: true,

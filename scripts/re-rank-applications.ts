@@ -17,6 +17,7 @@
 
 import { createClient } from '@supabase/supabase-js'
 import { rankCandidateV2Safe } from '../src/lib/ai/ranking-v2'
+import { buildBudgetContext } from '../src/lib/forms/budget-context'
 import { readFileSync } from 'fs'
 
 // Load environment variables from .env.local
@@ -176,10 +177,10 @@ async function reRankApplications(requisitionId: string) {
       jdText: requisition.jd_text,
       candidateResponses: app.responses,
       formFields: schema.fields,
-      budgetContext: requisition.salary_min && requisition.salary_max ? {
-        salary_min: requisition.salary_min,
-        salary_max: requisition.salary_max,
-      } : undefined,
+      budgetContext: buildBudgetContext(
+        requisition.salary_min,
+        requisition.salary_max
+      ),
     })
 
     if (!result.success) {

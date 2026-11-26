@@ -14,6 +14,17 @@ export async function GET(request: NextRequest) {
 
   const adminClient = createAdminClient()
 
+  const staleRankingCutoff = new Date(Date.now() - 15 * 60 * 1000).toISOString()
+  const { error: staleError } = await adminClient
+    .from('applications')
+    .update({ ranking_status: 'failed' })
+    .eq('ranking_status', 'processing')
+    .lt('updated_at', staleRankingCutoff)
+
+  if (staleError) {
+    console.error('Failed to sweep stale rankings:', staleError)
+  }
+
   const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString()
   await adminClient.from('email_outbox').delete().lt('created_at', cutoff)
 

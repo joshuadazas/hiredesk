@@ -11,6 +11,7 @@
 import { readFileSync } from 'fs';
 import { createClient } from '@supabase/supabase-js';
 import { rankCandidateV2Safe } from '../src/lib/ai/ranking-v2';
+import { buildBudgetContext } from '../src/lib/forms/budget-context';
 
 // Load environment variables from .env.local
 const envFile = readFileSync('.env.local', 'utf-8');
@@ -145,10 +146,10 @@ async function batchRankApplications(mode: RankingMode) {
       jdText,
       candidateResponses: app.responses,
       formFields: app.form_schemas.schema.fields,
-      budgetContext: requisition.salary_min && requisition.salary_max ? {
-        salary_min: requisition.salary_min,
-        salary_max: requisition.salary_max,
-      } : undefined,
+      budgetContext: buildBudgetContext(
+        requisition.salary_min,
+        requisition.salary_max
+      ),
     });
 
     if (!result.success) {

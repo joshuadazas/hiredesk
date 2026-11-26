@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
+import { getOpenFormBySlug } from '@/lib/forms/open-form'
 
 export async function GET(
   _request: NextRequest,
@@ -9,23 +10,24 @@ export async function GET(
     const { slug } = await params
     const supabase = createAdminClient()
 
-    const { data, error } = await supabase
-      .from('form_schemas')
-      .select('id, slug, job_title, department, schema, is_published')
-      .eq('slug', slug)
-      .eq('is_published', true)
-      .single()
+    const result = await getOpenFormBySlug(supabase, slug)
 
-    if (error || !data) {
+    if (!result.ok) {
+      if (result.reason === 'closed') {
+        return NextResponse.json(
+          { error: 'This position is no longer accepting applications', closed: true },
+          { status: 410 }
+        )
+      }
       return NextResponse.json({ error: 'Form not found' }, { status: 404 })
     }
 
     const form = {
-      id: data.id,
-      slug: data.slug,
-      job_title: data.job_title,
-      department: data.department,
-      schema: data.schema,
+      id: result.formSchema.id,
+      slug: result.formSchema.slug,
+      job_title: result.job_title,
+      department: result.department,
+      schema: result.schema,
     }
 
     return NextResponse.json({ form })

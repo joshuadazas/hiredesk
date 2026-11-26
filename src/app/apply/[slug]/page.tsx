@@ -28,6 +28,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [positionClosed, setPositionClosed] = useState(false)
   const [responses, setResponses] = useState<Record<string, unknown>>({})
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
 
@@ -38,6 +39,7 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
         const data = await res.json()
 
         if (data.error) {
+          setPositionClosed(res.status === 410 || data.closed === true)
           setError(data.error)
         } else {
           setForm(data.form)
@@ -283,8 +285,14 @@ export default function ApplyPage({ params }: { params: Promise<{ slug: string }
         <Card className="max-w-md w-full">
           <CardContent className="pt-6 text-center">
             <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold mb-2">Form Not Found</h2>
-            <p className="text-gray-600">{error}</p>
+            <h2 className="text-xl font-semibold mb-2">
+              {positionClosed ? 'Position closed' : 'Form Not Found'}
+            </h2>
+            <p className="text-gray-600">
+              {positionClosed
+                ? 'This position is no longer accepting applications.'
+                : error}
+            </p>
           </CardContent>
         </Card>
       </div>

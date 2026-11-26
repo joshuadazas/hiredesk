@@ -7,6 +7,9 @@ import { getVideoRequestDelayMinutes } from '@/lib/email/config'
 import { processVideoRequest } from '@/lib/pipeline/video-request'
 import { LIMITS } from '@/config/limits'
 import { aiDailyKey, hashClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit'
+import { sendRejectionEmail } from '@/lib/email/service'
+import { buildBudgetContext } from '@/lib/forms/budget-context'
+import { getOpenFormById } from '@/lib/forms/open-form'
 
 export const maxDuration = 60
 
@@ -80,10 +83,10 @@ async function triggerRanking(
     jdText,
     candidateResponses: responses,
     formFields: schema.fields,
-    budgetContext: jobRequisition.salary_min && jobRequisition.salary_max ? {
-      salary_min: jobRequisition.salary_min,
-      salary_max: jobRequisition.salary_max,
-    } : undefined,
+    budgetContext: buildBudgetContext(
+      jobRequisition.salary_min,
+      jobRequisition.salary_max
+    ),
   })
 
   if (!result.success) {
@@ -111,7 +114,37 @@ async function triggerRanking(
     return
   }
 
-  // After ranking: sync to sheets for qualified candidates + schedule video request
+  if (result.data.salaryScreening.autoRejected) {
+    const { data: application } = await supabase
+      .from('applications')
+      .select(`
+        applicant_name,
+        applicant_email,
+        form_schemas!inner ( job_title )
+      `)
+      .eq('id', applicationId)
+      .single()
+
+    await supabase
+      .from('applications')
+      .update({ application_status: 'rejected' })
+      .eq('id', applicationId)
+      .eq('application_status', 'application_received')
+
+    if (application) {
+      const formSchema = application.form_schemas as unknown as { job_title: string }
+      await sendRejectionEmail(
+        applicationId,
+        {
+          applicant_name: application.applicant_name,
+          applicant_email: application.applicant_email,
+        },
+        formSchema.job_title
+      )
+    }
+    return
+  }
+
   await postRankingActions(supabase, applicationId, formSchemaId, result.data.tier)
 }
 
@@ -307,27 +340,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const { data: formSchema, error: formError } = await adminClient
-      .from('form_schemas')
-      .select(`
-        id,
-        is_published,
-        job_requisitions!inner ( status )
-      `)
-      .eq('id', form_schema_id)
-      .single()
-
-    if (formError || !formSchema) {
+    const openForm = await getOpenFormById(adminClient, form_schema_id)
+    if (!openForm.ok) {
+      if (openForm.reason === 'closed') {
+        return NextResponse.json({ error: 'This position is closed' }, { status: 410 })
+      }
       return NextResponse.json({ error: 'Form not found' }, { status: 404 })
-    }
-
-    if (!formSchema.is_published) {
-      return NextResponse.json({ error: 'Form not available' }, { status: 404 })
-    }
-
-    const requisition = formSchema.job_requisitions as unknown as { status: string }
-    if (requisition.status === 'closed') {
-      return NextResponse.json({ error: 'This position is closed' }, { status: 410 })
     }
 
     const { count: applicationCount } = await adminClient
