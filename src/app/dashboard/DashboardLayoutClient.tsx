@@ -5,12 +5,15 @@ import { useRouter } from 'next/navigation'
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
-import { LogOut, User, Shield, Briefcase, Loader2, AlertTriangle, Eye, BarChart3 } from 'lucide-react'
+import { LogOut, User, Shield, Briefcase, Loader2, AlertTriangle, Eye, BarChart3, Inbox } from 'lucide-react'
+import type { EmailMode } from '@/lib/email/config'
 
 export default function DashboardLayoutClient({
   children,
+  emailMode = 'outbox',
 }: {
   children: React.ReactNode
+  emailMode?: EmailMode
 }) {
   const { user, profile, isLoading, signOut } = useAuth()
   const router = useRouter()
@@ -99,6 +102,14 @@ export default function DashboardLayoutClient({
                 <span>Analytics</span>
               </Link>
 
+              <Link
+                href="/dashboard/outbox"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-medium hover:bg-indigo-100 transition-colors"
+              >
+                <Inbox className="w-3.5 h-3.5" />
+                <span>Outbox</span>
+              </Link>
+
               {/* Divider */}
               <div className="h-8 w-px bg-gray-200 mx-1 hidden sm:block" />
 
@@ -125,6 +136,16 @@ export default function DashboardLayoutClient({
           </div>
         </div>
       </nav>
+
+      {emailMode === 'outbox' && (
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 text-center text-xs sm:text-sm py-2 px-4">
+          Demo mode: candidate emails are not delivered; see{' '}
+          <Link href="/dashboard/outbox" className="font-semibold underline underline-offset-2">
+            Outbox
+          </Link>
+          .
+        </div>
+      )}
 
       {/* Main content */}
       <main>{children}</main>

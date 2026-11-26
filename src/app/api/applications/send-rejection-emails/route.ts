@@ -75,6 +75,7 @@ export async function POST(request: NextRequest) {
       apps.map(async (app) => {
         const jobTitle = (app.form_schemas as unknown as { job_title: string }).job_title
         await sendRejectionEmail(
+          app.id,
           { applicant_name: app.applicant_name, applicant_email: app.applicant_email },
           jobTitle
         )

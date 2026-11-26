@@ -115,6 +115,7 @@ export async function POST(
       await Promise.allSettled(
         toReject.map(app =>
           sendRejectionEmail(
+            app.id,
             { applicant_name: app.applicant_name, applicant_email: app.applicant_email },
             app.form_schemas.job_title
           )

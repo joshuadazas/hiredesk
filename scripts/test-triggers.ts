@@ -1,26 +1,17 @@
 #!/usr/bin/env tsx
 /**
- * Email Trigger Test Harness
+ * Email trigger harness (spec 05): runs in EMAIL_MODE=outbox and asserts rows.
  *
- * Exercises every email trigger path using SendGrid sandbox mode
- * (validates payload, returns 202, never delivers).
- *
- * Usage:
- *   npm run test-triggers
- *   or
- *   SENDGRID_SANDBOX_MODE=true npx tsx scripts/test-triggers.ts
+ * Usage: npm run test-triggers
  */
 
 import { readFileSync } from 'fs'
 import { createClient } from '@supabase/supabase-js'
 import { v4 as uuidv4 } from 'uuid'
 
-// ---------------------------------------------------------------------------
-// 1. Load .env.local and force sandbox mode
-// ---------------------------------------------------------------------------
 try {
   const envFile = readFileSync('.env.local', 'utf-8')
-  envFile.split('\n').forEach(line => {
+  envFile.split('\n').forEach((line) => {
     const [key, ...valueParts] = line.split('=')
     if (key && valueParts.length > 0) {
       process.env[key.trim()] = valueParts.join('=').trim()
@@ -30,12 +21,9 @@ try {
   console.error('⚠️  Warning: Could not load .env.local file')
 }
 
-// Always force sandbox on for this script
-process.env.SENDGRID_SANDBOX_MODE = 'true'
+process.env.EMAIL_MODE = 'outbox'
+delete process.env.SENDGRID_API_KEY
 
-// ---------------------------------------------------------------------------
-// 2. Validate env & create admin client
-// ---------------------------------------------------------------------------
 if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
   console.error('❌ Error: NEXT_PUBLIC_SUPABASE_URL is not set')
   process.exit(1)
@@ -44,19 +32,12 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
   console.error('❌ Error: SUPABASE_SERVICE_ROLE_KEY is not set')
   process.exit(1)
 }
-if (!process.env.SENDGRID_API_KEY) {
-  console.error('❌ Error: SENDGRID_API_KEY is not set')
-  process.exit(1)
-}
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.SUPABASE_SERVICE_ROLE_KEY
 )
 
-// ---------------------------------------------------------------------------
-// 3. Test harness
-// ---------------------------------------------------------------------------
 interface TestResult {
   name: string
   passed: boolean
@@ -81,11 +62,18 @@ async function runTest(name: string, fn: () => Promise<void>) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// 5. Find or create a test application
-// ---------------------------------------------------------------------------
+async function countOutboxForApp(appId: string, template: string): Promise<number> {
+  const { count, error } = await supabase
+    .from('email_outbox')
+    .select('id', { count: 'exact', head: true })
+    .eq('application_id', appId)
+    .eq('template', template)
+
+  if (error) throw error
+  return count ?? 0
+}
+
 async function getTestApplicationId(): Promise<string> {
-  // Try to find an existing test application
   const { data: existing } = await supabase
     .from('applications')
     .select('id')
@@ -95,12 +83,7 @@ async function getTestApplicationId(): Promise<string> {
 
   if (existing) return existing.id
 
-  // Need a form_schema_id to create an application — grab the first one
-  const { data: form } = await supabase
-    .from('form_schemas')
-    .select('id')
-    .limit(1)
-    .single()
+  const { data: form } = await supabase.from('form_schemas').select('id').limit(1).single()
 
   if (!form) {
     console.error('❌ No form schemas found in database. Create at least one requisition/form first.')
@@ -136,11 +119,7 @@ async function resetApplicationStatus(appId: string) {
     .eq('id', appId)
 }
 
-// ---------------------------------------------------------------------------
-// 6. Main
-// ---------------------------------------------------------------------------
 async function main() {
-  // Dynamic import so env vars (SENDGRID_SANDBOX_MODE) are set before module loads
   const {
     sendVideoRequestEmail,
     sendRejectionEmail,
@@ -149,84 +128,84 @@ async function main() {
   } = await import('../src/lib/email/service')
 
   console.log('')
-  console.log('🧪 Email Trigger Test Harness (Sandbox Mode)')
+  console.log('🧪 Email Trigger Test Harness (Outbox mode)')
   console.log('═'.repeat(55))
-  console.log(`📧 SendGrid sandbox mode: ENABLED`)
+  console.log(`📬 EMAIL_MODE=outbox (no SendGrid calls)`)
   console.log('')
 
   const appId = await getTestApplicationId()
 
-  // Test 1: Video Request Email
-  await runTest('Test 1: Video Request Email (Top Match)', async () => {
+  await runTest('Test 1: Video Request Email', async () => {
+    const before = await countOutboxForApp(appId, 'video_request')
     await sendVideoRequestEmail(
+      appId,
       { applicant_name: TEST_NAME, applicant_email: TEST_EMAIL, video_token: uuidv4() },
       TEST_JOB
     )
+    const after = await countOutboxForApp(appId, 'video_request')
+    if (after !== before + 1) throw new Error(`Expected +1 outbox row, got ${after - before}`)
   })
 
-  // Test 2: Auto-Reject Email
-  await runTest('Test 2: Auto-Reject Email (Low Fit)', async () => {
-    await sendRejectionEmail(
-      { applicant_name: TEST_NAME, applicant_email: TEST_EMAIL },
-      TEST_JOB
-    )
+  await runTest('Test 2: Rejection Email', async () => {
+    const before = await countOutboxForApp(appId, 'rejection')
+    await sendRejectionEmail(appId, { applicant_name: TEST_NAME, applicant_email: TEST_EMAIL }, TEST_JOB)
+    const after = await countOutboxForApp(appId, 'rejection')
+    if (after !== before + 1) throw new Error(`Expected +1 outbox row, got ${after - before}`)
   })
 
-  // Test 3: HM Interview Email (with booking link)
-  await runTest('Test 3: HM Interview Email (with link)', async () => {
+  await runTest('Test 3: HM Interview Email', async () => {
+    const before = await countOutboxForApp(appId, 'interview_invite')
     await sendInterviewSchedulingEmail(
+      appId,
       { applicant_name: TEST_NAME, applicant_email: TEST_EMAIL },
       TEST_JOB,
       'Jane Doe',
       'https://cal.com/test/interview'
     )
+    const after = await countOutboxForApp(appId, 'interview_invite')
+    if (after !== before + 1) throw new Error(`Expected +1 outbox row, got ${after - before}`)
   })
 
-  // Test 4: HM Interview — no booking link (should be skipped in production, but the
-  // email function itself doesn't guard this — the caller does. We verify the function
-  // is simply not called when there's no link, so we just confirm no error if we skip.)
-  await runTest('Test 4: HM Interview (no booking link)', async () => {
-    // In production the status route skips the call when booking_link is null.
-    // We simulate that guard here: the test passes because no email is sent.
+  await runTest('Test 4: HM Interview (no booking link — caller skips)', async () => {
+    // Production callers skip when booking_link is null; nothing to assert here.
   })
 
-  // Test 5: CHRO Interview Email
   await runTest('Test 5: CHRO Interview Email', async () => {
+    const before = await countOutboxForApp(appId, 'chro_interview')
     await sendChroInterviewEmail(
+      appId,
       { applicant_name: TEST_NAME, applicant_email: TEST_EMAIL },
       TEST_JOB,
       'https://cal.com/test/chro-interview'
     )
+    const after = await countOutboxForApp(appId, 'chro_interview')
+    if (after !== before + 1) throw new Error(`Expected +1 outbox row, got ${after - before}`)
   })
 
-  // Test 6: CHRO Interview — no env var (caller guards this)
-  await runTest('Test 6: CHRO Interview (no env)', async () => {
-    // In production the status route only calls sendChroInterviewEmail when
-    // process.env.CHRO_BOOKING_LINK is set. We simulate that guard here.
-  })
+  await runTest('Test 6: CHRO Interview (no env — caller skips)', async () => {})
 
-  // Reset test application status
   await resetApplicationStatus(appId)
 
-  // Summary
   console.log('')
   console.log('═'.repeat(55))
-  const passed = results.filter(r => r.passed).length
+  const passed = results.filter((r) => r.passed).length
   console.log(`Results: ${passed}/${results.length} passed`)
 
   if (passed < results.length) {
     console.log('')
     console.log('Failed tests:')
-    results.filter(r => !r.passed).forEach(r => {
-      console.log(`  ❌ ${r.name}: ${r.error}`)
-    })
+    results
+      .filter((r) => !r.passed)
+      .forEach((r) => {
+        console.log(`  ❌ ${r.name}: ${r.error}`)
+      })
     process.exit(1)
   }
 
   console.log('')
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('\n❌ Fatal error:', err)
   process.exit(1)
 })

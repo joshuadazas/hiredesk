@@ -130,6 +130,7 @@ export async function PATCH(
       if (status === 'hm_interview' && formSchema.job_requisitions?.booking_link) {
         try {
           await sendInterviewSchedulingEmail(
+            id,
             { applicant_name: application.applicant_name, applicant_email: application.applicant_email },
             formSchema.job_title,
             formSchema.job_requisitions.hiring_manager,
@@ -143,6 +144,7 @@ export async function PATCH(
       if (status === 'chro_interview' && process.env.CHRO_BOOKING_LINK) {
         try {
           await sendChroInterviewEmail(
+            id,
             { applicant_name: application.applicant_name, applicant_email: application.applicant_email },
             formSchema.job_title,
             process.env.CHRO_BOOKING_LINK
@@ -155,6 +157,7 @@ export async function PATCH(
       if (status === 'rejected') {
         try {
           await sendRejectionEmail(
+            id,
             { applicant_name: application.applicant_name, applicant_email: application.applicant_email },
             formSchema.job_title
           )

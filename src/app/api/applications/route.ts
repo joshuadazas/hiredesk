@@ -3,6 +3,8 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { rankCandidateV2Safe } from '@/lib/ai/ranking-v2'
 import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { getVideoRequestDelayMinutes } from '@/lib/email/config'
+import { processVideoRequest } from '@/lib/pipeline/video-request'
 import { LIMITS } from '@/config/limits'
 import { aiDailyKey, hashClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit'
 
@@ -132,16 +134,20 @@ async function postRankingActions(
     }
   }
 
-  // Schedule video request email for 24h later (all tiers - cron decides action based on tier)
+  const delayMinutes = getVideoRequestDelayMinutes()
   try {
-    const scheduledAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-    await supabase.from('scheduled_jobs').insert({
-      job_type: 'video_request',
-      application_id: applicationId,
-      scheduled_at: scheduledAt,
-    })
+    if (delayMinutes === 0) {
+      await processVideoRequest(supabase, applicationId)
+    } else {
+      const scheduledAt = new Date(Date.now() + delayMinutes * 60 * 1000).toISOString()
+      await supabase.from('scheduled_jobs').insert({
+        job_type: 'video_request',
+        application_id: applicationId,
+        scheduled_at: scheduledAt,
+      })
+    }
   } catch (err) {
-    console.error(`Failed to schedule video request for ${applicationId}:`, err)
+    console.error(`Failed to process/schedule video request for ${applicationId}:`, err)
   }
 }
 

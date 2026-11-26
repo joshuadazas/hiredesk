@@ -1,23 +1,117 @@
-import sgMail from '@sendgrid/mail'
-import { brand, brandAccentColor, hiringTeamSignature } from '@/config/brand'
+import { brand } from '@/config/brand'
+import { createAdminClient } from '@/lib/supabase/server'
+import { getEmailFrom, getEmailMode } from '@/lib/email/config'
+import { outboxProvider } from '@/lib/email/providers/outbox'
+import { sendgridProvider } from '@/lib/email/providers/sendgrid'
+import type { EmailProvider } from '@/lib/email/providers/types'
+import {
+  renderChroInterviewEmail,
+  renderInterviewSchedulingEmail,
+  renderRejectionEmail,
+  renderVideoRequestEmail,
+  type EmailTemplateId,
+  type RenderedEmail,
+} from '@/lib/email/templates'
 
-const FROM_EMAIL = process.env.SENDGRID_FROM_EMAIL || 'noreply@hiredesk.com'
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'
-const SANDBOX = process.env.SENDGRID_SANDBOX_MODE === 'true'
+async function resolveApplicationOwner(applicationId: string): Promise<string | null> {
+  const admin = createAdminClient()
+  const { data, error } = await admin
+    .from('applications')
+    .select(`
+      form_schemas!inner (
+        job_requisitions!inner ( user_id )
+      )
+    `)
+    .eq('id', applicationId)
+    .single()
 
-function initSendGrid() {
-  const apiKey = process.env.SENDGRID_API_KEY
-  if (!apiKey) {
-    throw new Error('SENDGRID_API_KEY environment variable is not set')
+  if (error || !data) {
+    console.error(`Could not resolve owner for application ${applicationId}:`, error)
+    return null
   }
-  sgMail.setApiKey(apiKey)
+
+  const nested = data.form_schemas as unknown as {
+    job_requisitions: { user_id: string }
+  }
+  return nested.job_requisitions?.user_id ?? null
 }
 
-function supportContactHtml(): string {
-  return `Please do not reply to this email — for any issues, contact us at <a href="mailto:${brand.supportEmail}">${brand.supportEmail}</a>.`
+function selectProvider(mode: ReturnType<typeof getEmailMode>): EmailProvider {
+  if (mode === 'sendgrid') return sendgridProvider
+  return outboxProvider
+}
+
+async function captureOutboundEmail(
+  applicationId: string,
+  template: EmailTemplateId,
+  toEmail: string,
+  toName: string,
+  rendered: RenderedEmail
+): Promise<void> {
+  const mode = getEmailMode()
+  const userId = await resolveApplicationOwner(applicationId)
+
+  let status: 'captured' | 'sent' | 'failed' = mode === 'outbox' ? 'captured' : 'sent'
+  let provider: string = mode
+  let error: string | null = null
+
+  if (mode === 'sendgrid') {
+    const fromEmail = getEmailFrom()
+    if (!fromEmail) {
+      status = 'failed'
+      error = 'EMAIL_FROM is required when EMAIL_MODE=sendgrid (SENDGRID_FROM_EMAIL is accepted as fallback)'
+      console.error(error)
+    } else {
+      try {
+        const result = await sendgridProvider.send({
+          to: toEmail,
+          toName,
+          fromEmail,
+          fromName: brand.productName,
+          subject: rendered.subject,
+          html: rendered.html,
+        })
+        provider = result.provider
+        status = 'sent'
+      } catch (err) {
+        status = 'failed'
+        error = err instanceof Error ? err.message : 'Unknown send error'
+        console.error(`Email send failed (${template}) for ${applicationId}:`, error)
+      }
+    }
+  } else {
+    await selectProvider(mode).send({
+      to: toEmail,
+      toName,
+      fromEmail: getEmailFrom() ?? 'noreply@invalid.local',
+      fromName: brand.productName,
+      subject: rendered.subject,
+      html: rendered.html,
+    })
+  }
+
+  const admin = createAdminClient()
+  const { error: insertError } = await admin.from('email_outbox').insert({
+    user_id: userId,
+    application_id: applicationId,
+    template,
+    to_email: toEmail,
+    to_name: toName,
+    subject: rendered.subject,
+    html: rendered.html,
+    action_url: rendered.action_url,
+    status,
+    provider,
+    error,
+  })
+
+  if (insertError) {
+    console.error(`Failed to write email_outbox for ${applicationId}:`, insertError)
+  }
 }
 
 export async function sendVideoRequestEmail(
+  applicationId: string,
   application: {
     applicant_name: string
     applicant_email: string
@@ -25,33 +119,26 @@ export async function sendVideoRequestEmail(
   },
   jobTitle: string
 ): Promise<void> {
-  initSendGrid()
-
-  const videoUrl = `${APP_URL}/video/${application.video_token}`
-
-  await sgMail.send({
-    to: application.applicant_email,
-    from: { email: FROM_EMAIL, name: brand.productName },
-    subject: `Next step: Video introduction for ${jobTitle}`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Hi ${application.applicant_name},</h2>
-        <p>Thank you for applying for the <strong>${jobTitle}</strong> position. We were impressed with your application and would like to learn more about you.</p>
-        <p>As a next step, we'd like you to record a short video introduction (2-3 minutes). This helps our hiring team get to know you better.</p>
-        <p style="margin: 24px 0;">
-          <a href="${videoUrl}" style="background-color: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600;">
-            Record Your Video
-          </a>
-        </p>
-        <p style="color: #6b7280; font-size: 14px;">This link expires in 48 hours. ${supportContactHtml()}</p>
-        <p>Best regards,<br/>${hiringTeamSignature()}</p>
-      </div>
-    `,
-    mailSettings: SANDBOX ? { sandboxMode: { enable: true } } : undefined,
-  })
+  try {
+    const rendered = renderVideoRequestEmail(
+      application.applicant_name,
+      jobTitle,
+      application.video_token
+    )
+    await captureOutboundEmail(
+      applicationId,
+      'video_request',
+      application.applicant_email,
+      application.applicant_name,
+      rendered
+    )
+  } catch (err) {
+    console.error(`sendVideoRequestEmail failed for ${applicationId}:`, err)
+  }
 }
 
 export async function sendInterviewSchedulingEmail(
+  applicationId: string,
   application: {
     applicant_name: string
     applicant_email: string
@@ -60,31 +147,27 @@ export async function sendInterviewSchedulingEmail(
   hiringManagerName: string,
   bookingLink: string
 ): Promise<void> {
-  initSendGrid()
-
-  await sgMail.send({
-    to: application.applicant_email,
-    from: { email: FROM_EMAIL, name: brand.productName },
-    subject: `Interview invitation: ${jobTitle}`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Hi ${application.applicant_name},</h2>
-        <p>Great news! We'd like to invite you to interview for the <strong>${jobTitle}</strong> position with <strong>${hiringManagerName}</strong>.</p>
-        <p>Please use the link below to schedule your interview at a time that works for you.</p>
-        <p style="margin: 24px 0;">
-          <a href="${bookingLink}" style="background-color: ${brandAccentColor}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600;">
-            Schedule Your Interview
-          </a>
-        </p>
-        <p style="color: #6b7280; font-size: 14px;">Please schedule within 5 business days. ${supportContactHtml().replace('issues', 'questions')}</p>
-        <p>Best regards,<br/>${hiringTeamSignature()}</p>
-      </div>
-    `,
-    mailSettings: SANDBOX ? { sandboxMode: { enable: true } } : undefined,
-  })
+  try {
+    const rendered = renderInterviewSchedulingEmail(
+      application.applicant_name,
+      jobTitle,
+      hiringManagerName,
+      bookingLink
+    )
+    await captureOutboundEmail(
+      applicationId,
+      'interview_invite',
+      application.applicant_email,
+      application.applicant_name,
+      rendered
+    )
+  } catch (err) {
+    console.error(`sendInterviewSchedulingEmail failed for ${applicationId}:`, err)
+  }
 }
 
 export async function sendChroInterviewEmail(
+  applicationId: string,
   application: {
     applicant_name: string
     applicant_email: string
@@ -92,53 +175,42 @@ export async function sendChroInterviewEmail(
   jobTitle: string,
   bookingLink: string
 ): Promise<void> {
-  initSendGrid()
-
-  await sgMail.send({
-    to: application.applicant_email,
-    from: { email: FROM_EMAIL, name: brand.productName },
-    subject: `Final interview: ${jobTitle} - CHRO Meeting`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Hi ${application.applicant_name},</h2>
-        <p>Congratulations! You've progressed to the final stage of the interview process for the <strong>${jobTitle}</strong> position.</p>
-        <p>We'd like to schedule a meeting with our Chief Human Resources Officer (CHRO). This is the final step before a hiring decision is made.</p>
-        <p style="margin: 24px 0;">
-          <a href="${bookingLink}" style="background-color: ${brandAccentColor}; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: 600;">
-            Schedule CHRO Meeting
-          </a>
-        </p>
-        <p style="color: #6b7280; font-size: 14px;">Please schedule within 3 business days. ${supportContactHtml().replace('issues', 'questions')}</p>
-        <p>Best regards,<br/>${hiringTeamSignature()}</p>
-      </div>
-    `,
-    mailSettings: SANDBOX ? { sandboxMode: { enable: true } } : undefined,
-  })
+  try {
+    const rendered = renderChroInterviewEmail(
+      application.applicant_name,
+      jobTitle,
+      bookingLink
+    )
+    await captureOutboundEmail(
+      applicationId,
+      'chro_interview',
+      application.applicant_email,
+      application.applicant_name,
+      rendered
+    )
+  } catch (err) {
+    console.error(`sendChroInterviewEmail failed for ${applicationId}:`, err)
+  }
 }
 
 export async function sendRejectionEmail(
+  applicationId: string,
   application: {
     applicant_name: string
     applicant_email: string
   },
   jobTitle: string
 ): Promise<void> {
-  initSendGrid()
-
-  await sgMail.send({
-    to: application.applicant_email,
-    from: { email: FROM_EMAIL, name: brand.productName },
-    subject: `Update on your application for ${jobTitle}`,
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-        <h2>Hi ${application.applicant_name},</h2>
-        <p>Thank you for taking the time to go through our process and for the energy you put into your application. We truly appreciate the effort and the thoughtfulness you showed along the way.</p>
-        <p>It was great getting to know you, and we're grateful you considered being part of ${brand.companyName}.</p>
-        <p>Wishing you the best in what's ahead.</p>
-        <p>${hiringTeamSignature()}</p>
-        <p style="color: #6b7280; font-size: 14px;">${supportContactHtml().replace('issues', 'questions')}</p>
-      </div>
-    `,
-    mailSettings: SANDBOX ? { sandboxMode: { enable: true } } : undefined,
-  })
+  try {
+    const rendered = renderRejectionEmail(application.applicant_name, jobTitle)
+    await captureOutboundEmail(
+      applicationId,
+      'rejection',
+      application.applicant_email,
+      application.applicant_name,
+      rendered
+    )
+  } catch (err) {
+    console.error(`sendRejectionEmail failed for ${applicationId}:`, err)
+  }
 }

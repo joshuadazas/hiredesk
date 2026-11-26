@@ -63,6 +63,7 @@ export async function POST(
     }
 
     await sendVideoRequestEmail(
+      id,
       {
         applicant_name: application.applicant_name,
         applicant_email: application.applicant_email,
