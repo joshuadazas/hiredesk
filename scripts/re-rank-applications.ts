@@ -43,8 +43,8 @@ if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
   process.exit(1)
 }
 
-if (!process.env.OPENAI_API_KEY) {
-  console.error('❌ Error: OPENAI_API_KEY is not set')
+if (!process.env.ANTHROPIC_API_KEY) {
+  console.error('❌ Error: ANTHROPIC_API_KEY is not set')
   process.exit(1)
 }
 

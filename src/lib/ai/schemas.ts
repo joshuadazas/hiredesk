@@ -16,10 +16,15 @@ export const FormFieldSchema = z.object({
   max: z.number().nullable().describe('Max value for scale fields, null if not applicable'),
 });
 
+/** Loose schema for Anthropic structured output (no numeric array min). */
 export const FormSchemaDataSchema = z.object({
   job_title: z.string().describe('Title of the job position'),
   department: z.string().describe('Department or team for this role'),
-  fields: z.array(FormFieldSchema).min(4).describe('Application form fields array'),
+  fields: z.array(FormFieldSchema).describe('Application form fields array (at least 4)'),
+});
+
+export const FormSchemaDataStrictSchema = FormSchemaDataSchema.extend({
+  fields: z.array(FormFieldSchema).min(4),
 });
 
 // ============================================
@@ -27,7 +32,7 @@ export const FormSchemaDataSchema = z.object({
 // ============================================
 
 export type FormFieldData = z.infer<typeof FormFieldSchema>;
-export type FormSchemaData = z.infer<typeof FormSchemaDataSchema>;
+export type FormSchemaData = z.infer<typeof FormSchemaDataStrictSchema>;
 
 // ============================================
 // RANKING AGENT SCHEMAS (Evidence-Based Scoring)
@@ -167,7 +172,7 @@ export const TextEvidenceAssessmentSchema = z.object({
 /**
  * Tool proficiency assessment combining rating + text quality.
  */
-export const ToolAssessmentSchema = z.object({
+const ToolAssessmentStrictSchema = z.object({
   tool: z.string()
     .describe('Name of the tool (e.g., "n8n", "Notion")'),
   selfRating: z.number().min(1).max(5)
@@ -178,6 +183,11 @@ export const ToolAssessmentSchema = z.object({
     .describe('Quote about tool usage, or null if none'),
   analysis: z.string()
     .describe('Brief explanation of text quality classification'),
+});
+
+/** LLM structured-output schema (no min/max on numbers). */
+export const ToolAssessmentSchema = ToolAssessmentStrictSchema.extend({
+  selfRating: z.number().describe('Candidate self-rating from form (1-5)'),
 });
 
 /**
@@ -210,8 +220,13 @@ export const CandidateAnalysisV2Schema = z.object({
     .describe('Assessment of tool proficiency claims'),
   polish: PolishAssessmentSchema
     .describe('Writing quality assessment'),
-  oneSentenceSummary: z.string().max(250)
-    .describe('One sentence summary for recruiter (e.g., "Strong technical skills but lacks specific examples")'),
+  oneSentenceSummary: z.string()
+    .describe('One sentence summary for recruiter (max 250 characters)'),
+});
+
+export const CandidateAnalysisV2StrictSchema = CandidateAnalysisV2Schema.extend({
+  toolAssessments: z.array(ToolAssessmentStrictSchema),
+  oneSentenceSummary: z.string().max(250),
 });
 
 // ============================================

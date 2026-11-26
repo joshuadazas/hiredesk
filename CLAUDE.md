@@ -22,7 +22,7 @@ HireDesk MVP is a "Hiring Operating System" - an AI-powered job application form
 - **Framework**: Next.js 16 (App Router)
 - **UI**: React 19, Tailwind CSS, shadcn/ui (Radix primitives)
 - **Database**: Supabase (PostgreSQL + Auth)
-- **AI**: OpenAI GPT-4o for form generation
+- **AI**: Anthropic Claude via Vercel AI SDK; models configured in `src/lib/ai/models.ts`
 - **Hosting**: Vercel
 
 ## Architecture
@@ -120,14 +120,15 @@ interface FormField {
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
-OPENAI_API_KEY=
+ANTHROPIC_API_KEY=
+ANTHROPIC_MODEL=claude-haiku-5-5
 NEXT_PUBLIC_APP_URL=
 ```
 
 ## Key Implementation Details
 
 ### AI Form Generation (`/api/generate-form`)
-- Uses GPT-4o with structured prompt
+- Uses Anthropic Claude (default `claude-haiku-5-5`) with structured prompt
 - Post-processes to ensure LinkedIn field is always required
 - Returns JSON schema for preview/edit before saving
 

@@ -160,7 +160,7 @@ When `GOOGLE_SERVICE_ACCOUNT_KEY` and `GOOGLE_DRIVE_FOLDER_ID` are set, the app 
 
 ## Demo seed (`npm run seed`)
 
-Loads a People Ops admin account, three published demo jobs (`/apply/demo-automation-engineer`, …), and about fifteen pre-ranked applications **without calling OpenAI**. Idempotent: a second run creates nothing.
+Loads a People Ops admin account, three published demo jobs (`/apply/demo-automation-engineer`, …), and about fifteen pre-ranked applications **without calling Anthropic**. Idempotent: a second run creates nothing.
 
 Requires in `.env.local`:
 
@@ -180,7 +180,7 @@ All scripts require these environment variables in `.env.local`:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=<your-supabase-url>
 SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
-OPENAI_API_KEY=<your-openai-api-key>
+ANTHROPIC_API_KEY=<your-anthropic-api-key>
 ```
 
 ---
@@ -219,9 +219,9 @@ Make sure you're copying the full requisition ID from `list-requisitions` output
 The requisition doesn't have a job description. Add JD text in the dashboard first.
 
 ### Error: "AI could not analyze the application"
-- Check OpenAI API key is valid
+- Check Anthropic API key is valid
 - Verify application has sufficient text responses (not just checkboxes)
-- Check OpenAI API rate limits
+- Check Anthropic API rate limits
 
 ### Updates not appearing in Google Sheets
 - Verify Sheets sync cron or publish hooks if used

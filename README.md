@@ -8,7 +8,7 @@ HireDesk is a hiring operations demo: upload a job description, generate a struc
 
 - **Framework:** Next.js 16 (App Router), React 19, Tailwind CSS, shadcn/ui
 - **Database / auth:** Supabase (PostgreSQL + RLS)
-- **AI:** OpenAI (form generation and ranking; see `docs/specs/03-anthropic-migration.md` for planned Anthropic move)
+- **AI:** Anthropic Claude via Vercel AI SDK (form generation and ranking; models in `src/lib/ai/models.ts`)
 - **Email:** SendGrid (optional; sandbox mode for local testing)
 - **Hosting:** Vercel
 
@@ -43,7 +43,7 @@ Open [http://localhost:3000](http://localhost:3000).
 See [`.env.example`](.env.example). Minimum for core flows:
 
 - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only — never expose as `NEXT_PUBLIC_*`)
-- `OPENAI_API_KEY`
+- `ANTHROPIC_API_KEY`
 - Brand: `NEXT_PUBLIC_COMPANY_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_PRIVACY_URL`
 
 Optional: SendGrid, Google Sheets (`GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_DRIVE_FOLDER_ID`), video analysis URL, cron secret.
@@ -51,6 +51,7 @@ Optional: SendGrid, Google Sheets (`GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_DRIVE_F
 ## Scripts
 
 - `npm run db:push` / `npm run db:reset` / `npm run seed` — database and demo data
+- `npm run test-ai` / `npm run test:clamp` — live Anthropic smoke + clamp fixtures
 - `npm run list-requisitions` / `npm run re-rank` — batch re-ranking (see [`scripts/README.md`](scripts/README.md))
 - `npm run lint` / `npm run build` — CI-style checks
 
