@@ -1,0 +1,1 @@
+-- Demo data is applied with `npm run seed` (scripts/seed-demo.ts), not SQL seed files.

@@ -65,7 +65,7 @@ Three main tables with RLS policies:
 - **applications**: Applicant submissions (form_schema_id, responses JSONB)
 - **profiles**: User profiles linked to auth.users (role: hiring_manager | people_ops_admin)
 
-SQL files in root: `supabase-schema.sql` (base), `supabase-auth-migration.sql` (auth + RLS)
+Database migrations: `supabase/migrations/` (baseline + follow-on). Run `npm run db:push` or `npm run db:reset`. Demo seed: `npm run seed`.
 
 ## Form Schema Structure
 

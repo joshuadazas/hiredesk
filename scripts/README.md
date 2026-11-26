@@ -158,6 +158,21 @@ When `GOOGLE_SERVICE_ACCOUNT_KEY` and `GOOGLE_DRIVE_FOLDER_ID` are set, the app 
 
 ---
 
+## Demo seed (`npm run seed`)
+
+Loads a People Ops admin account, three published demo jobs (`/apply/demo-automation-engineer`, …), and about fifteen pre-ranked applications **without calling OpenAI**. Idempotent: a second run creates nothing.
+
+Requires in `.env.local`:
+
+```env
+SEED_ADMIN_EMAIL=...
+SEED_ADMIN_PASSWORD=...
+```
+
+Use `--yes` when targeting a hosted Supabase URL; `--reset` removes rows tagged with `@seed.example` and fixed demo slugs.
+
+---
+
 ## Environment Requirements
 
 All scripts require these environment variables in `.env.local`:

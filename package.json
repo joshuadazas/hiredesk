@@ -9,7 +9,11 @@
     "lint": "eslint",
     "list-requisitions": "tsx scripts/list-requisitions.ts",
     "re-rank": "tsx scripts/re-rank-applications.ts",
-    "test-triggers": "SENDGRID_SANDBOX_MODE=true tsx scripts/test-triggers.ts"
+    "test-triggers": "SENDGRID_SANDBOX_MODE=true tsx scripts/test-triggers.ts",
+    "db:push": "supabase db push",
+    "db:reset": "supabase db reset",
+    "seed": "tsx scripts/seed-demo.ts",
+    "test:scoring": "tsx scripts/test-score-analysis.ts"
   },
   "dependencies": {
     "@ai-sdk/openai": "^3.0.1",

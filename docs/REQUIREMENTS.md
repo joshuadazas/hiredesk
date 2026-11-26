@@ -38,7 +38,7 @@ HireDesk is an AI-assisted applicant tracking system (ATS). A hiring manager pas
 |---|---|---|---|---|---|---|
 | **Supabase Postgres** | All data; `src/lib/supabase/{server,client,middleware}.ts` | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Yes, with a new project + the 7 SQL files (§8) | Free: 500 MB DB, project pauses after ~1 week idle | **Keep** | No migration tooling; root SQL files are run by hand. Consider moving to `supabase/migrations/`. |
 | **Supabase Auth** | Email/password; `handle_new_user` trigger creates `profiles` | same | Yes | Free tier; built-in email has low rate limits | **Keep** | Email confirmation must be **off** (or handled), see §5. |
-| **Supabase Storage** | Bucket `application-videos` (private, 50 MB), signed URLs; `api/video/upload`, `api/video/submit` | same | Yes (bucket created in `supabase-video-v2-migration.sql`) | Free: 1 GB storage | **Keep** | Storage policy is too broad, see §5. |
+| **Supabase Storage** | Bucket `application-videos` (private, 50 MB), signed URLs; `api/video/upload`, `api/video/submit` | same | Yes (bucket in baseline migration) | Free: 1 GB storage | **Keep** | Broad storage policy omitted from baseline; see §5. |
 | **OpenAI (GPT-4o)** | Form generation `api/generate-form/route.ts`; ranking `lib/ai/ranking-v2.ts` (also `ranking.ts` V1, unused) | `OPENAI_API_KEY` (read implicitly by `@ai-sdk/openai`) | Yes, with a personal key | Pay-as-you-go; no free tier | **Keep** + cost guard | Consider `gpt-4o-mini` for the demo; add spend caps and rate limits (§5). |
 | **SendGrid** | 4 emails in `src/lib/email/service.ts` (video request, HM interview, CHRO interview, rejection) | `SENDGRID_API_KEY`, `SENDGRID_FROM_EMAIL`, `SENDGRID_SANDBOX_MODE` | Needs a personal account + verified sender | Free trial only (60-day); paid after | **Replace or Defer** (open Q) | Email copy is legacy employer-branded. If unset, sends throw but are caught (status changes still work). Resend is an easy swap. |
 | **LlamaCloud** | PDF → text for JD upload: `api/extract-pdf/route.ts` | `LLAMA_CLOUD_API_KEY` | Needs a personal key | Free credits tier | **Drop or Defer** | File header says `DEPRECATED … excluded from v1`, but `requisitions/new/page.tsx:96,352` still renders the upload and calls it. Route has no auth. |
@@ -108,9 +108,9 @@ Track remaining demo risks in §5 (rate limits, SendGrid, etc.).
 | S1 | **Unauthenticated AI endpoint**: anyone can call GPT-4o with arbitrary text | `api/generate-form/route.ts` (no `getUser()`) | **High** (cost) | Require auth + per-user rate limit; cap input length. |
 | S2 | **Unauthenticated LlamaCloud endpoint** | `api/extract-pdf/route.ts` | Medium | Auth, or drop the route. |
 | S3 | **Public apply triggers GPT-4o ranking**, no rate limit or captcha | `POST /api/applications` (service role, `after()`) | **High** (cost) | Rate limit by IP/form, per-form application cap, optional Turnstile; OpenAI project budget cap. Also, it doesn't check that the form is published or the req is open. |
-| S4 | **Role self-selection**: any signup can choose `people_ops_admin`, which sees **all** requisitions and applications across users (RLS + API `isAdmin`) | `api/auth/signup/route.ts:17`, `handle_new_user()` in `supabase-auth-migration.sql` | **High** (cross-user data exposure between demo users) | Demo: default everyone to `hiring_manager` (own data only), or give each user their own workspace; make admin a seeded demo account. |
-| S5 | **Profile self-update can escalate role**: RLS "Users can update own profile" has no column restriction, so a user can set `role='people_ops_admin'` with the anon key | `supabase-auth-migration.sql:38-39` | High | Restrict updatable columns (trigger or column privileges), or remove the policy. |
-| S6 | **Storage policy applies to all roles**: "Service role can manage videos" is `FOR ALL USING (bucket_id='application-videos')` with no `TO service_role`, so anon/authenticated clients can read/write/delete videos | `supabase-video-v2-migration.sql:57-60` | High | Drop the policy (service role bypasses RLS anyway) or scope it `TO service_role`. |
+| S4 | **Role self-selection**: any signup can choose `people_ops_admin`, which sees **all** requisitions and applications across users (RLS + API `isAdmin`) | `api/auth/signup/route.ts:17`, `handle_new_user()` in baseline migration | **High** (cross-user data exposure between demo users) | Demo: default everyone to `hiring_manager` (own data only), or give each user their own workspace; make admin a seeded demo account. |
+| S5 | **Profile self-update can escalate role**: RLS "Users can update own profile" has no column restriction, so a user can set `role='people_ops_admin'` with the anon key | `supabase/migrations/20241126000000_baseline.sql` | High | Restrict updatable columns (trigger or column privileges), or remove the policy. |
+| S6 | **Storage policy applies to all roles**: legacy policy was `FOR ALL USING (bucket_id='application-videos')` with no `TO service_role` | omitted from baseline | High | Add a scoped policy in security hardening, or rely on service role in API routes only. |
 | S7 | **Service role after manual checks**: most routes do `getUser()` + profile role check, then use `createAdminClient()` (bypasses RLS), so authorization lives only in route code | `src/app/api/**` (≈20 routes) | Medium | Audit each route. Prefer the user-scoped client where RLS already covers it. |
 | S8 | **Missing ownership check**: any signed-in user can reset any application's video and trigger an email to the candidate | `api/applications/[id]/reset-video/route.ts` (auth only, no role/owner check) | Medium | Add the owner/admin check like `status/route.ts`. |
 | S9 | **Video endpoints keyed by `application_id`**, not the secret token | `api/video/upload`, `api/video/submit` | Low | Validate `video_token` instead of/along with the id. |
@@ -136,9 +136,9 @@ Track remaining demo risks in §5 (rate limits, SendGrid, etc.).
 | B5 | `src/lib/ai/ranking.ts` (V1) is unused; app and scripts import `ranking-v2.ts` only | `src/lib/ai/ranking.ts` |
 | B6 | Legacy `src/lib/supabase.ts` is unused (superseded by `src/lib/supabase/*`) | `src/lib/supabase.ts` |
 | B7 | `sheets_sync` jobs always fail without a spreadsheet (throws) and pile up as `failed` | `api/cron/process-scheduled-jobs/route.ts` (`processSheetsSync`) |
-| B8 | `supabase-schema.sql` isn't idempotent (`CREATE TABLE` without `IF NOT EXISTS`); salary migration `ADD COLUMN` without `IF NOT EXISTS` | root SQL files |
-| B9 | No migration tooling or ordering (7 loose root SQL files) | repo root |
-| B10 | `jd_file_url` column exists but is unused | `supabase-schema.sql` |
+| B8 | ~~Root SQL not idempotent~~ | Resolved: `supabase/migrations/20241126000000_baseline.sql` |
+| B9 | ~~No migration tooling~~ | Resolved: Supabase CLI `supabase/migrations/` + `npm run db:push` |
+| B10 | `jd_file_url` column exists but is unused | `job_requisitions.jd_file_url` |
 | B11 | `MVP_CONTEXT.md` says Next.js 14; package uses 16.0.10. `README.md` is boilerplate. `scripts/README.md` describes n8n sync | docs |
 | B12 | No automated tests (only ad-hoc `scripts/test-*.ts`) | `scripts/` |
 | B13 | `package.json` name is `mvp` | `package.json` |
@@ -174,25 +174,17 @@ From `process.env` usage in `src/` and `scripts/` (and `.env.example`).
 
 | Table | Created in | Key columns / notes |
 |---|---|---|
-| `job_requisitions` | `supabase-schema.sql` | title, department, hiring_manager, jd_text, jd_file_url, status (`pending/form_generated/published/closed`); + `user_id` (auth), `salary_min/max` (salary), `booking_link` (booking) |
-| `form_schemas` | `supabase-schema.sql` | requisition_id → job_requisitions, slug (unique), schema JSONB, is_published; + `sheets_spreadsheet_id` (video-v2) |
-| `applications` | `supabase-schema.sql` | form_schema_id → form_schemas, applicant_email/name, responses JSONB; + `ai_score/ai_reasoning/ai_match_tier/ranking_status` (ranking); + video_*, sheets_*, `application_status` (video-v2, renamed by status-rename) |
-| `profiles` | `supabase-auth-migration.sql` | id → auth.users, email, full_name, role (`hiring_manager/people_ops_admin`); auto-created by trigger `on_auth_user_created` → `handle_new_user()` |
-| `scheduled_jobs` | `supabase-video-v2-migration.sql` | job_type (`video_request`, `sheets_sync`), application_id, scheduled_at, status, error_message |
+| `job_requisitions` | `supabase/migrations/20241126000000_baseline.sql` | title, department, hiring_manager, jd_text, jd_file_url, status (`pending/form_generated/published/closed`); `user_id`, `salary_min/max`, `booking_link` |
+| `form_schemas` | baseline | requisition_id → job_requisitions, slug (unique), schema JSONB, is_published, `sheets_spreadsheet_id` |
+| `applications` | baseline | form_schema_id → form_schemas, applicant_email/name, responses JSONB; ranking + video + pipeline columns; `application_status` (8 values) |
+| `profiles` | baseline | id → auth.users, email, full_name, role (`hiring_manager/people_ops_admin`); auto-created by trigger `on_auth_user_created` → `handle_new_user()` |
+| `scheduled_jobs` | baseline | job_type (`video_request`, `sheets_sync`), application_id, scheduled_at, status, error_message |
 
 Functions: `handle_new_user()` (SECURITY DEFINER, reads `role` from signup metadata), `get_user_role(uuid)`. No `pg_net`, `http`, or webhook triggers are defined in SQL. Any database webhooks legacy employer used were configured in the Supabase dashboard and are not reproducible from the repo.
 
-### Migration order (based on dependencies)
+### Migrations
 
-1. `supabase-schema.sql`: base tables, indexes, initial RLS (requires `uuid-ossp`)
-2. `supabase-auth-migration.sql`: `profiles`, `job_requisitions.user_id`, RLS policies, signup trigger (needs 1)
-3. `supabase-ranking-migration.sql`: ranking columns on `applications` (needs 1)
-4. `supabase-salary-migration.sql`: `salary_min/max` + check (needs 1; not idempotent)
-5. `supabase-booking-link-migration.sql`: `booking_link` (needs 1)
-6. `supabase-video-v2-migration.sql`: video/pipeline columns (default `pending_review`), `sheets_spreadsheet_id`, `scheduled_jobs`, bucket + storage policy (needs 1)
-7. `supabase-status-rename-migration.sql`: **must run after 6**: renames `pending_review` → `application_received`, adds the full 8-status check (`hm_interview`, `business_case`, `chro_interview`, …)
-
-Steps 3-5 are independent of each other. Recommendation: convert to `supabase/migrations/<timestamp>_*.sql` in this order (Supabase CLI) and fix S5, S6, and B8 in the same pass.
+Single idempotent baseline: `supabase/migrations/20241126000000_baseline.sql`. Apply with `npm run db:push` (hosted) or `npm run db:reset` (local). Legacy root SQL files were removed; see [`docs/migrations/BASELINE_LEGACY_DIFF.md`](migrations/BASELINE_LEGACY_DIFF.md). Follow-on migrations (security, email outbox, etc.) append new timestamped files in the same folder.
 
 ### Storage
 

@@ -25,7 +25,10 @@ Company-facing strings (consent, emails, metadata) come from `src/config/brand.t
 ## Local setup
 
 1. Copy env: `cp .env.example .env.local` and fill Supabase keys plus any integrations you need.
-2. Apply SQL migrations from the repo root (`supabase-schema.sql`, `supabase-auth-migration.sql`, and any files under `supabase/migrations` when present).
+2. Apply database migrations:
+   - **Hosted:** `supabase link` then `npm run db:push` (see [`docs/SUPABASE_SETUP.md`](docs/SUPABASE_SETUP.md))
+   - **Local:** `supabase start` then `npm run db:reset`
+   - Optional demo data: set `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local`, then `npm run seed`
 3. Install and run:
 
 ```bash
@@ -47,6 +50,7 @@ Optional: SendGrid, Google Sheets (`GOOGLE_SERVICE_ACCOUNT_KEY`, `GOOGLE_DRIVE_F
 
 ## Scripts
 
+- `npm run db:push` / `npm run db:reset` / `npm run seed` — database and demo data
 - `npm run list-requisitions` / `npm run re-rank` — batch re-ranking (see [`scripts/README.md`](scripts/README.md))
 - `npm run lint` / `npm run build` — CI-style checks
 

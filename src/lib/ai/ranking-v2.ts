@@ -103,7 +103,7 @@ function prepareResponses(
 // LLM ANALYSIS (Evidence Extractor)
 // ============================================
 
-async function analyzeCandidate(
+export async function analyzeCandidate(
   jdText: string,
   prepared: PreparedInput
 ): Promise<CandidateAnalysisV2> {
@@ -348,26 +348,23 @@ function screenSalaryExpectation(
 }
 
 // ============================================
-// MAIN RANKING FUNCTION
+// PURE SCORING (no LLM)
 // ============================================
 
-export async function rankCandidateV2(
-  input: RankCandidateInputV2
-): Promise<CandidateRankingResultV2> {
-  const { jdText, candidateResponses, formFields, budgetContext } = input;
+export interface ScoreAnalysisInput {
+  analysis: CandidateAnalysisV2;
+  responses: Record<string, unknown>;
+  formFields: RankCandidateInputV2['formFields'];
+  budgetContext?: RankCandidateInputV2['budgetContext'];
+}
 
-  // Step 1: Prepare responses by type
-  const prepared = prepareResponses(candidateResponses, formFields);
+export function scoreAnalysis(input: ScoreAnalysisInput): CandidateRankingResultV2 {
+  const { analysis, responses, formFields, budgetContext } = input;
 
-  // Step 2: Get LLM analysis
-  const analysis = await analyzeCandidate(jdText, prepared);
-
-  // Step 3: Calculate component scores
   const textResult = calculateTextEvidenceScore(analysis.textEvidence);
   const toolScore = calculateToolCompositeScore(analysis.toolAssessments);
   const polishScore = calculatePolishScore(analysis.polish.deductions);
 
-  // Step 4: Calculate weighted final score
   const { weights } = SCORING_CONFIG_V2;
   const finalScore = Math.round(
     textResult.score * weights.textEvidence +
@@ -375,16 +372,9 @@ export async function rankCandidateV2(
     polishScore * weights.polish
   );
 
-  // Step 5: Derive tier and recommendation
   const tier = deriveTier(finalScore);
   const recommendation = deriveRecommendation(tier);
-
-  // Step 6: Salary screening (as independent field)
-  const salaryScreening = screenSalaryExpectation(
-    candidateResponses,
-    formFields,
-    budgetContext
-  );
+  const salaryScreening = screenSalaryExpectation(responses, formFields, budgetContext);
 
   return {
     score: finalScore,
@@ -407,6 +397,26 @@ export async function rankCandidateV2(
     },
     salaryScreening,
   };
+}
+
+// ============================================
+// MAIN RANKING FUNCTION
+// ============================================
+
+export async function rankCandidateV2(
+  input: RankCandidateInputV2
+): Promise<CandidateRankingResultV2> {
+  const { jdText, candidateResponses, formFields, budgetContext } = input;
+
+  const prepared = prepareResponses(candidateResponses, formFields);
+  const analysis = await analyzeCandidate(jdText, prepared);
+
+  return scoreAnalysis({
+    analysis,
+    responses: candidateResponses,
+    formFields,
+    budgetContext,
+  });
 }
 
 // ============================================
