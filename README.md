@@ -42,7 +42,7 @@ Open [http://localhost:3000](http://localhost:3000).
 
 See [`.env.example`](.env.example). Minimum for core flows:
 
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (server-only — never expose as `NEXT_PUBLIC_*`)
 - `OPENAI_API_KEY`
 - Brand: `NEXT_PUBLIC_COMPANY_NAME`, `NEXT_PUBLIC_SUPPORT_EMAIL`, `NEXT_PUBLIC_PRIVACY_URL`
 

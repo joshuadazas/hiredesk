@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
+import { verifyCronBearer } from '@/lib/auth/cron-auth'
 
 export const maxDuration = 300
 
 const MAX_RETRIES = 2
 
 export async function POST(request: NextRequest) {
-  // Verify cron secret (reuse same auth as cron jobs)
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const authError = verifyCronBearer(request.headers.get('authorization'))
+  if (authError) {
+    return authError
   }
 
   const apiUrl = process.env.VIDEO_ANALYSIS_API_URL

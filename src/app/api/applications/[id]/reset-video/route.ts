@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { v4 as uuidv4 } from 'uuid'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { sendVideoRequestEmail } from '@/lib/email/service'
+import { assertOwnsApplication, getRole } from '@/lib/auth/guards'
 
 export async function POST(
   _request: NextRequest,
@@ -10,13 +11,26 @@ export async function POST(
   try {
     const supabase = await createClient()
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser()
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser()
     if (authError || !user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    const role = await getRole(user.id)
+    if (role !== 'people_ops_admin' && role !== 'hiring_manager') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
     const { id } = await params
     const adminClient = createAdminClient()
+
+    const ownership = await assertOwnsApplication(adminClient, user.id, role, id)
+    if (!ownership.ok) {
+      return ownership.response
+    }
 
     const { data: application, error: fetchError } = await adminClient
       .from('applications')
@@ -57,7 +71,11 @@ export async function POST(
       formSchema.job_title
     )
 
-    return NextResponse.json({ success: true, video_token: newToken, video_request_sent_at: now })
+    return NextResponse.json({
+      success: true,
+      video_token: newToken,
+      video_request_sent_at: now,
+    })
   } catch (error) {
     console.error('Error resetting video link:', error)
     return NextResponse.json({ error: 'Failed to reset video link' }, { status: 500 })

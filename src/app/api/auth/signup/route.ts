@@ -1,38 +1,41 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
+import { LIMITS } from '@/config/limits'
+import { hashClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit'
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const { email, password, fullName, role } = await request.json()
+    const ipKey = hashClientIp(request)
+    const rl = await rateLimit({
+      key: `signup:ip:${ipKey}`,
+      limit: LIMITS.SIGNUP_PER_IP_HOUR,
+      windowSeconds: LIMITS.RATE_LIMIT_WINDOW_SECONDS,
+    })
+    if (!rl.ok) {
+      return rateLimitResponse(rl.retryAfter)
+    }
 
-    // Validation
-    if (!email || !password || !role) {
+    const { email, password, fullName } = await request.json()
+
+    if (!email || !password) {
       return NextResponse.json(
-        { error: 'Email, password, and role are required' },
+        { error: 'Email and password are required' },
         { status: 400 }
       )
     }
 
-    if (!['hiring_manager', 'people_ops_admin'].includes(role)) {
+    if (password.length < LIMITS.PASSWORD_MIN) {
       return NextResponse.json(
-        { error: 'Invalid role' },
-        { status: 400 }
-      )
-    }
-
-    if (password.length < 6) {
-      return NextResponse.json(
-        { error: 'Password must be at least 6 characters' },
+        { error: `Password must be at least ${LIMITS.PASSWORD_MIN} characters` },
         { status: 400 }
       )
     }
 
     const cookieStore = await cookies()
-    
-    // Create response first so we can set cookies on it
+
     const response = NextResponse.json({ success: true })
-    
+
     const supabase = createServerClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -56,31 +59,27 @@ export async function POST(request: Request) {
       options: {
         data: {
           full_name: fullName || '',
-          role: role,
         },
       },
     })
 
     if (error) {
-      return NextResponse.json(
-        { error: error.message },
-        { status: 400 }
-      )
+      return NextResponse.json({ error: error.message }, { status: 400 })
     }
 
-    return NextResponse.json({
-      success: true,
-      user: data.user,
-      session: data.session,
-      message: 'Account created successfully',
-    }, {
-      headers: response.headers,
-    })
+    return NextResponse.json(
+      {
+        success: true,
+        user: data.user,
+        session: data.session,
+        message: 'Account created successfully',
+      },
+      {
+        headers: response.headers,
+      }
+    )
   } catch (error) {
     console.error('Signup error:', error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
   }
 }

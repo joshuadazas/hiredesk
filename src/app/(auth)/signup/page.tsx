@@ -7,15 +7,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase/client'
-import { ArrowRight, Check, Briefcase, Shield } from 'lucide-react'
+import { ArrowRight, Check } from 'lucide-react'
 
-type Step = 'email' | 'fullName' | 'password' | 'role' | 'complete'
+type Step = 'email' | 'fullName' | 'password' | 'complete'
 
 interface FormData {
   email: string
   fullName: string
   password: string
-  role: 'hiring_manager' | 'people_ops_admin' | ''
 }
 
 export default function SignUpPage() {
@@ -25,20 +24,19 @@ export default function SignUpPage() {
     email: '',
     fullName: '',
     password: '',
-    role: '',
   })
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [direction, setDirection] = useState<'forward' | 'backward'>('forward')
   const inputRef = useRef<HTMLInputElement>(null)
 
-  const steps: Step[] = ['email', 'fullName', 'password', 'role']
+  const steps: Step[] = ['email', 'fullName', 'password']
   const currentStepIndex = steps.indexOf(step)
   const progress = step === 'complete' ? 100 : ((currentStepIndex + 1) / steps.length) * 100
 
   useEffect(() => {
     // Focus input when step changes
-    if (inputRef.current && step !== 'role' && step !== 'complete') {
+    if (inputRef.current && step !== 'complete') {
       // Wait for transition to complete (500ms) before focusing
       setTimeout(() => {
         inputRef.current?.focus({ preventScroll: true })
@@ -70,14 +68,8 @@ export default function SignUpPage() {
           setError('Please enter a password')
           return false
         }
-        if (formData.password.length < 6) {
-          setError('Password must be at least 6 characters')
-          return false
-        }
-        return true
-      case 'role':
-        if (!formData.role) {
-          setError('Please select your role')
+        if (formData.password.length < 8) {
+          setError('Password must be at least 8 characters')
           return false
         }
         return true
@@ -93,7 +85,7 @@ export default function SignUpPage() {
     const nextIndex = currentStepIndex + 1
     if (nextIndex < steps.length) {
       setStep(steps[nextIndex])
-    } else if (step === 'role') {
+    } else if (step === 'password') {
       handleSubmit()
     }
   }
@@ -126,7 +118,6 @@ export default function SignUpPage() {
           email: formData.email,
           password: formData.password,
           fullName: formData.fullName,
-          role: formData.role,
         }),
       })
 
@@ -158,11 +149,6 @@ export default function SignUpPage() {
     } finally {
       setIsLoading(false)
     }
-  }
-
-  const selectRole = (role: 'hiring_manager' | 'people_ops_admin') => {
-    setFormData({ ...formData, role })
-    setError('')
   }
 
   return (
@@ -203,7 +189,7 @@ export default function SignUpPage() {
             >
               <div className="space-y-6">
                 <div>
-                  <span className="text-sm text-muted-foreground">Step 1 of 4</span>
+                  <span className="text-sm text-muted-foreground">Step 1 of 3</span>
                   <h1 className="text-3xl md:text-4xl font-medium mt-2">
                     What&apos;s your email?
                   </h1>
@@ -241,7 +227,7 @@ export default function SignUpPage() {
             >
               <div className="space-y-6">
                 <div>
-                  <span className="text-sm text-muted-foreground">Step 2 of 4</span>
+                  <span className="text-sm text-muted-foreground">Step 2 of 3</span>
                   <h1 className="text-3xl md:text-4xl font-medium mt-2">
                     What&apos;s your name?
                   </h1>
@@ -283,12 +269,12 @@ export default function SignUpPage() {
             >
               <div className="space-y-6">
                 <div>
-                  <span className="text-sm text-muted-foreground">Step 3 of 4</span>
+                  <span className="text-sm text-muted-foreground">Step 3 of 3</span>
                   <h1 className="text-3xl md:text-4xl font-medium mt-2">
                     Create a password
                   </h1>
                   <p className="text-muted-foreground mt-2">
-                    At least 6 characters
+                    At least 8 characters
                   </p>
                 </div>
                 <Input
@@ -305,120 +291,11 @@ export default function SignUpPage() {
                   <Button onClick={prevStep} variant="outline" size="lg">
                     Back
                   </Button>
-                  <Button onClick={nextStep} size="lg" className="gap-2">
-                    Continue <ArrowRight className="w-4 h-4" />
-                  </Button>
-                </div>
-              </div>
-            </div>
-
-            {/* Role Step */}
-            <div
-              className={cn(
-                'transition-all duration-500 ease-out w-full',
-                step === 'role'
-                  ? 'opacity-100 translate-x-0'
-                  : step === 'complete'
-                  ? 'opacity-0 -translate-x-full absolute inset-0 pointer-events-none'
-                  : 'opacity-0 translate-x-full absolute inset-0 pointer-events-none'
-              )}
-            >
-              <div className="space-y-6">
-                <div>
-                  <span className="text-sm text-muted-foreground">Step 4 of 4</span>
-                  <h1 className="text-3xl md:text-4xl font-medium mt-2">
-                    What&apos;s your role?
-                  </h1>
-                  <p className="text-muted-foreground mt-2">
-                    This determines what you can do in HireDesk
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  {/* Hiring Manager Option */}
-                  <button
-                    type="button"
-                    onClick={() => selectRole('hiring_manager')}
-                    className={cn(
-                      'w-full p-6 rounded-xl border-2 text-left transition-all',
-                      'hover:border-primary/50 hover:bg-muted/50',
-                      formData.role === 'hiring_manager'
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border'
-                    )}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className={cn(
-                        'p-3 rounded-lg',
-                        formData.role === 'hiring_manager' ? 'bg-primary/10' : 'bg-muted'
-                      )}>
-                        <Briefcase className={cn(
-                          'w-6 h-6',
-                          formData.role === 'hiring_manager' ? 'text-primary' : 'text-muted-foreground'
-                        )} />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-lg">Hiring Manager</h3>
-                          {formData.role === 'hiring_manager' && (
-                            <Check className="w-5 h-5 text-primary" />
-                          )}
-                        </div>
-                        <p className="text-muted-foreground mt-1">
-                          Create job postings, manage your forms, and view applicants for your positions
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-
-                  {/* People Ops Admin Option */}
-                  <button
-                    type="button"
-                    onClick={() => selectRole('people_ops_admin')}
-                    className={cn(
-                      'w-full p-6 rounded-xl border-2 text-left transition-all',
-                      'hover:border-primary/50 hover:bg-muted/50',
-                      formData.role === 'people_ops_admin'
-                        ? 'border-primary bg-primary/5'
-                        : 'border-border'
-                    )}
-                  >
-                    <div className="flex items-start gap-4">
-                      <div className={cn(
-                        'p-3 rounded-lg',
-                        formData.role === 'people_ops_admin' ? 'bg-primary/10' : 'bg-muted'
-                      )}>
-                        <Shield className={cn(
-                          'w-6 h-6',
-                          formData.role === 'people_ops_admin' ? 'text-primary' : 'text-muted-foreground'
-                        )} />
-                      </div>
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <h3 className="font-semibold text-lg">People Ops Admin</h3>
-                          {formData.role === 'people_ops_admin' && (
-                            <Check className="w-5 h-5 text-primary" />
-                          )}
-                        </div>
-                        <p className="text-muted-foreground mt-1">
-                          Full access: manage all job postings, publish any form, and view all applications
-                        </p>
-                      </div>
-                    </div>
-                  </button>
-                </div>
-
-                {error && <p className="text-destructive text-sm">{error}</p>}
-
-                <div className="flex gap-3">
-                  <Button onClick={prevStep} variant="outline" size="lg">
-                    Back
-                  </Button>
                   <Button
                     onClick={nextStep}
                     size="lg"
                     className="gap-2"
-                    disabled={!formData.role || isLoading}
+                    disabled={isLoading}
                   >
                     {isLoading ? 'Creating account...' : 'Create account'}
                     {!isLoading && <ArrowRight className="w-4 h-4" />}
@@ -460,7 +337,7 @@ export default function SignUpPage() {
           </div>
 
           {/* Keyboard hint */}
-          {step !== 'complete' && step !== 'role' && (
+          {step !== 'complete' && (
             <p className="text-sm text-muted-foreground mt-8">
               Press <kbd className="px-2 py-1 bg-muted rounded text-xs font-mono">Enter</kbd> to continue
             </p>

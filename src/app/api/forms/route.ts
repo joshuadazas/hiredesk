@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient, createAdminClient } from '@/lib/supabase/server'
+import { LIMITS } from '@/config/limits'
+import { rateLimit, rateLimitResponse } from '@/lib/rate-limit'
 
 function generateSlug(title: string): string {
   const base = title
@@ -23,6 +25,15 @@ export async function POST(request: NextRequest) {
         { error: 'Unauthorized' },
         { status: 401 }
       )
+    }
+
+    const rl = await rateLimit({
+      key: `forms:user:${user.id}`,
+      limit: LIMITS.FORMS_PER_USER_HOUR,
+      windowSeconds: LIMITS.RATE_LIMIT_WINDOW_SECONDS,
+    })
+    if (!rl.ok) {
+      return rateLimitResponse(rl.retryAfter)
     }
 
     const body = await request.json()

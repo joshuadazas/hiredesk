@@ -1,53 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
+import { resolveVideoToken } from '@/lib/video/token-auth'
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { application_id } = body
+    const { token } = body
 
-    if (!application_id) {
+    if (!token || typeof token !== 'string') {
+      return NextResponse.json({ error: 'token is required' }, { status: 400 })
+    }
+
+    const resolved = await resolveVideoToken(token)
+    if (!resolved.application) {
       return NextResponse.json(
-        { error: 'application_id is required' },
-        { status: 400 }
+        { error: resolved.error },
+        { status: resolved.status }
       )
     }
 
     const adminClient = createAdminClient()
+    const applicationId = resolved.application.id
+    const storagePath = `${applicationId}/video.mp4`
 
-    // Verify application exists and is in video_requested status
-    const { data: application, error: fetchError } = await adminClient
-      .from('applications')
-      .select('id, application_status')
-      .eq('id', application_id)
-      .single()
-
-    if (fetchError || !application) {
-      return NextResponse.json(
-        { error: 'Application not found' },
-        { status: 404 }
-      )
-    }
-
-    if (application.application_status !== 'video_requested') {
-      return NextResponse.json(
-        { error: 'Video upload is not expected for this application' },
-        { status: 400 }
-      )
-    }
-
-    // Generate signed upload URL (expires in 10 minutes)
-    const storagePath = `${application_id}/video.mp4`
     const { data, error: signError } = await adminClient.storage
       .from('application-videos')
       .createSignedUploadUrl(storagePath)
 
     if (signError || !data) {
       console.error('Failed to create signed upload URL:', signError)
-      return NextResponse.json(
-        { error: 'Failed to generate upload URL' },
-        { status: 500 }
-      )
+      return NextResponse.json({ error: 'Failed to generate upload URL' }, { status: 500 })
     }
 
     return NextResponse.json({
@@ -57,9 +39,6 @@ export async function POST(request: NextRequest) {
     })
   } catch (error) {
     console.error('Error generating upload URL:', error)
-    return NextResponse.json(
-      { error: 'Failed to generate upload URL' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to generate upload URL' }, { status: 500 })
   }
 }

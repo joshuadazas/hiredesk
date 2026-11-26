@@ -1,7 +1,6 @@
 'use client'
 
 import { useAuth } from '@/lib/auth-context'
-import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { Loader2, Users, Briefcase, TrendingUp, Star, Award } from 'lucide-react'
 import {
@@ -49,20 +48,13 @@ const TIER_COLORS: Record<string, string> = {
 }
 
 export default function AnalyticsPage() {
-  const { profile, isLoading: authLoading } = useAuth()
-  const router = useRouter()
+  const { isLoading: authLoading } = useAuth()
   const [data, setData] = useState<AnalyticsData | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!authLoading && profile?.role !== 'people_ops_admin') {
-      router.push('/dashboard')
-    }
-  }, [authLoading, profile, router])
-
-  useEffect(() => {
-    if (authLoading || profile?.role !== 'people_ops_admin') return
+    if (authLoading) return
 
     async function fetchAnalytics() {
       try {
@@ -78,7 +70,7 @@ export default function AnalyticsPage() {
     }
 
     fetchAnalytics()
-  }, [authLoading, profile])
+  }, [authLoading])
 
   if (authLoading || loading) {
     return (

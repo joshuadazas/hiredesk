@@ -2,14 +2,57 @@ import { NextRequest, NextResponse } from 'next/server'
 import { generateObject } from 'ai'
 import { openai } from '@ai-sdk/openai'
 import { FormSchemaDataSchema, type FormSchemaData, type FormFieldData } from '@/lib/ai/schemas'
+import { requireUser } from '@/lib/auth/guards'
+import { LIMITS } from '@/config/limits'
+import { aiDailyKey, rateLimit, rateLimitResponse } from '@/lib/rate-limit'
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUser()
+    if (auth.response) {
+      return auth.response
+    }
+
+    const userRl = await rateLimit({
+      key: `generate-form:user:${auth.user.id}`,
+      limit: LIMITS.GENERATE_FORM_PER_HOUR,
+      windowSeconds: LIMITS.RATE_LIMIT_WINDOW_SECONDS,
+    })
+    if (!userRl.ok) {
+      return rateLimitResponse(userRl.retryAfter)
+    }
+
+    const aiRl = await rateLimit({
+      key: aiDailyKey(),
+      limit: LIMITS.AI_DAILY_CALL_CAP,
+      windowSeconds: LIMITS.AI_DAILY_WINDOW_SECONDS,
+    })
+    if (!aiRl.ok) {
+      return NextResponse.json(
+        { error: 'demo AI budget reached for today' },
+        { status: 503 }
+      )
+    }
+
     const { jdText, jobTitle } = await request.json()
 
     if (!jdText || !jobTitle) {
       return NextResponse.json(
         { error: 'Job description text and title are required' },
+        { status: 400 }
+      )
+    }
+
+    if (typeof jdText !== 'string' || jdText.length > LIMITS.JD_TEXT_MAX) {
+      return NextResponse.json(
+        { error: 'Job description is too long' },
+        { status: 400 }
+      )
+    }
+
+    if (typeof jobTitle !== 'string' || jobTitle.length > LIMITS.JOB_TITLE_MAX) {
+      return NextResponse.json(
+        { error: 'Job title is too long' },
         { status: 400 }
       )
     }
@@ -47,7 +90,6 @@ Requirements:
       temperature: 0.7,
     })
 
-    // Post-processing: Ensure LinkedIn is required, salary field exists, and maxLength is enforced
     let processedSchema = ensureLinkedInRequired(schema)
     processedSchema = ensureSalaryField(processedSchema)
     processedSchema = enforceMaxLength(processedSchema)
@@ -56,7 +98,6 @@ Requirements:
   } catch (error) {
     console.error('Form generation error:', error)
 
-    // Handle AI SDK specific errors
     if (error instanceof Error) {
       console.error('Error name:', error.name)
       console.error('Error message:', error.message)
@@ -69,16 +110,10 @@ Requirements:
       }
       if (error.name === 'AI_APICallError') {
         return NextResponse.json(
-          { error: `Failed to connect to AI service: ${error.message}` },
+          { error: 'Failed to connect to AI service. Please try again later.' },
           { status: 503 }
         )
       }
-
-      // Return actual error for debugging
-      return NextResponse.json(
-        { error: `${error.name}: ${error.message}` },
-        { status: 500 }
-      )
     }
 
     return NextResponse.json(
@@ -89,27 +124,22 @@ Requirements:
 }
 
 function ensureLinkedInRequired(schema: FormSchemaData): FormSchemaData {
-  const fields = schema.fields.map(field => {
+  const fields = schema.fields.map((field) => {
     if (field.label.toLowerCase().includes('linkedin')) {
       return { ...field, required: true }
     }
     return field
   })
 
-  // Add LinkedIn field if missing
-  const hasLinkedIn = fields.some(f =>
-    f.label.toLowerCase().includes('linkedin')
-  )
+  const hasLinkedIn = fields.some((f) => f.label.toLowerCase().includes('linkedin'))
 
   if (!hasLinkedIn) {
-    // Find position after phone/contact fields
-    const contactFieldIndex = fields.findIndex(f =>
-      f.type === 'tel' || f.label.toLowerCase().includes('phone')
+    const contactFieldIndex = fields.findIndex(
+      (f) => f.type === 'tel' || f.label.toLowerCase().includes('phone')
     )
     const insertIndex = contactFieldIndex >= 0 ? contactFieldIndex + 1 : 3
 
-    // Generate a unique id
-    const existingIds = fields.map(f => {
+    const existingIds = fields.map((f) => {
       const match = f.id.match(/field_(\d+)/)
       return match ? parseInt(match[1], 10) : 0
     })
@@ -135,20 +165,18 @@ function ensureLinkedInRequired(schema: FormSchemaData): FormSchemaData {
 function ensureSalaryField(schema: FormSchemaData): FormSchemaData {
   const fields = [...schema.fields]
 
-  // Find salary field in form
   const salaryFieldIndex = fields.findIndex(
-    (f: FormFieldData) => f.type === 'salary' || f.label.toLowerCase().includes('salary expectation')
+    (f: FormFieldData) =>
+      f.type === 'salary' || f.label.toLowerCase().includes('salary expectation')
   )
 
   if (salaryFieldIndex === -1) {
-    // Generate a unique id
-    const existingIds = fields.map(f => {
+    const existingIds = fields.map((f) => {
       const match = f.id.match(/field_(\d+)/)
       return match ? parseInt(match[1], 10) : 0
     })
     const maxId = Math.max(0, ...existingIds)
 
-    // Add salary field after contact fields (around position 4-5)
     const insertIndex = Math.min(4, fields.length)
     fields.splice(insertIndex, 0, {
       id: `field_${maxId + 1}`,
@@ -161,7 +189,6 @@ function ensureSalaryField(schema: FormSchemaData): FormSchemaData {
       max: null,
     })
   } else {
-    // Ensure existing field is required and has correct type
     fields[salaryFieldIndex] = {
       ...fields[salaryFieldIndex],
       required: true,
@@ -173,8 +200,7 @@ function ensureSalaryField(schema: FormSchemaData): FormSchemaData {
 }
 
 function enforceMaxLength(schema: FormSchemaData): FormSchemaData {
-  const fields = schema.fields.map(field => {
-    // Set maxLength to 1000 for textarea fields
+  const fields = schema.fields.map((field) => {
     if (field.type === 'textarea') {
       return { ...field, maxLength: 1000 }
     }

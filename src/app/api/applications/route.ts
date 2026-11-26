@@ -3,6 +3,12 @@ import { createClient, createAdminClient } from '@/lib/supabase/server'
 import { rankCandidateV2Safe } from '@/lib/ai/ranking-v2'
 import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { LIMITS } from '@/config/limits'
+import { aiDailyKey, hashClientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit'
+
+export const maxDuration = 60
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /**
  * Triggers AI ranking for an application in the background.
@@ -68,7 +74,6 @@ async function triggerRanking(
     return
   }
 
-  // Run V2 ranking with budget context for salary screening
   const result = await rankCandidateV2Safe({
     jdText,
     candidateResponses: responses,
@@ -248,6 +253,16 @@ export async function GET() {
 // POST - Public endpoint for applicants
 export async function POST(request: NextRequest) {
   try {
+    const ipKey = hashClientIp(request)
+    const ipRl = await rateLimit({
+      key: `applications:ip:${ipKey}`,
+      limit: LIMITS.APPLICATIONS_PER_IP_HOUR,
+      windowSeconds: LIMITS.RATE_LIMIT_WINDOW_SECONDS,
+    })
+    if (!ipRl.ok) {
+      return rateLimitResponse(ipRl.retryAfter)
+    }
+
     const adminClient = createAdminClient()
     const body = await request.json()
 
@@ -257,6 +272,67 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'All fields are required' },
         { status: 400 }
+      )
+    }
+
+    if (
+      typeof applicant_name !== 'string' ||
+      applicant_name.length > LIMITS.APPLICANT_NAME_MAX
+    ) {
+      return NextResponse.json({ error: 'Invalid applicant name' }, { status: 400 })
+    }
+
+    if (
+      typeof applicant_email !== 'string' ||
+      applicant_email.length > LIMITS.APPLICANT_EMAIL_MAX ||
+      !EMAIL_RE.test(applicant_email)
+    ) {
+      return NextResponse.json({ error: 'Invalid email address' }, { status: 400 })
+    }
+
+    const responsesJson = JSON.stringify(responses)
+    if (responsesJson.length > LIMITS.RESPONSES_JSON_MAX) {
+      return NextResponse.json({ error: 'Application responses are too large' }, { status: 400 })
+    }
+
+    for (const value of Object.values(responses as Record<string, unknown>)) {
+      if (typeof value === 'string' && value.length > LIMITS.TEXT_ANSWER_MAX) {
+        return NextResponse.json({ error: 'A response field is too long' }, { status: 400 })
+      }
+    }
+
+    const { data: formSchema, error: formError } = await adminClient
+      .from('form_schemas')
+      .select(`
+        id,
+        is_published,
+        job_requisitions!inner ( status )
+      `)
+      .eq('id', form_schema_id)
+      .single()
+
+    if (formError || !formSchema) {
+      return NextResponse.json({ error: 'Form not found' }, { status: 404 })
+    }
+
+    if (!formSchema.is_published) {
+      return NextResponse.json({ error: 'Form not available' }, { status: 404 })
+    }
+
+    const requisition = formSchema.job_requisitions as unknown as { status: string }
+    if (requisition.status === 'closed') {
+      return NextResponse.json({ error: 'This position is closed' }, { status: 410 })
+    }
+
+    const { count: applicationCount } = await adminClient
+      .from('applications')
+      .select('id', { count: 'exact', head: true })
+      .eq('form_schema_id', form_schema_id)
+
+    if ((applicationCount ?? 0) >= LIMITS.MAX_APPLICATIONS_PER_FORM) {
+      return NextResponse.json(
+        { error: 'This form is no longer accepting applications' },
+        { status: 409 }
       )
     }
 
@@ -296,6 +372,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    const aiBudget = await rateLimit({
+      key: aiDailyKey(),
+      limit: LIMITS.AI_DAILY_CALL_CAP,
+      windowSeconds: LIMITS.AI_DAILY_WINDOW_SECONDS,
+    })
+    const initialRankingStatus = aiBudget.ok ? 'pending' : 'failed'
+
     const { data, error } = await adminClient
       .from('applications')
       .insert({
@@ -303,22 +386,22 @@ export async function POST(request: NextRequest) {
         applicant_email,
         applicant_name,
         responses,
-        ranking_status: 'pending'
+        ranking_status: initialRankingStatus,
       })
       .select()
       .single()
 
     if (error) throw error
 
-    // Application saved ✅ - run ranking after response using Next.js after()
-    // This keeps the serverless function alive but returns immediately
-    after(async () => {
-      try {
-        await triggerRanking(adminClient, data.id, form_schema_id, responses)
-      } catch (err) {
-        console.error(`Ranking failed for application ${data.id}:`, err)
-      }
-    })
+    if (aiBudget.ok) {
+      after(async () => {
+        try {
+          await triggerRanking(adminClient, data.id, form_schema_id, responses)
+        } catch (err) {
+          console.error(`Ranking failed for application ${data.id}:`, err)
+        }
+      })
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {

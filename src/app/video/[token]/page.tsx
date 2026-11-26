@@ -108,7 +108,7 @@ export default function VideoSubmissionPage({ params }: { params: Promise<{ toke
       const uploadRes = await fetch('/api/video/upload', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ application_id: tokenData.application_id }),
+        body: JSON.stringify({ token }),
       })
 
       const uploadData = await uploadRes.json()
@@ -135,10 +135,7 @@ export default function VideoSubmissionPage({ params }: { params: Promise<{ toke
       const submitRes = await fetch('/api/video/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          application_id: tokenData.application_id,
-          storage_path: uploadData.storage_path,
-        }),
+        body: JSON.stringify({ token }),
       })
 
       const submitData = await submitRes.json()

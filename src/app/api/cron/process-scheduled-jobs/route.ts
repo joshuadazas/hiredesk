@@ -3,22 +3,20 @@ import { createAdminClient } from '@/lib/supabase/server'
 import { sendVideoRequestEmail, sendRejectionEmail } from '@/lib/email/service'
 import { syncToGoogleSheets } from '@/lib/sheets/sync'
 import { v4 as uuidv4 } from 'uuid'
+import { verifyCronBearer } from '@/lib/auth/cron-auth'
 
 export const maxDuration = 60
 
 export async function GET(request: NextRequest) {
-  // Verify cron secret
-  const authHeader = request.headers.get('authorization')
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  const authError = verifyCronBearer(request.headers.get('authorization'))
+  if (authError) {
+    return authError
   }
 
   const adminClient = createAdminClient()
 
-  // Optional filter by job type (e.g. ?job_type=video_request or ?job_type=sheets_sync)
   const jobType = request.nextUrl.searchParams.get('job_type')
 
-  // Fetch pending jobs where scheduled_at has passed
   let query = adminClient
     .from('scheduled_jobs')
     .select('*')
@@ -46,11 +44,7 @@ export async function GET(request: NextRequest) {
   let failed = 0
 
   for (const job of jobs) {
-    // Mark as running
-    await adminClient
-      .from('scheduled_jobs')
-      .update({ status: 'running' })
-      .eq('id', job.id)
+    await adminClient.from('scheduled_jobs').update({ status: 'running' }).eq('id', job.id)
 
     try {
       switch (job.job_type) {
@@ -94,7 +88,6 @@ async function processVideoRequest(
   adminClient: ReturnType<typeof createAdminClient>,
   applicationId: string
 ) {
-  // Fetch application with form schema for job title
   const { data: application, error } = await adminClient
     .from('applications')
     .select(`
@@ -108,7 +101,6 @@ async function processVideoRequest(
     throw new Error(`Application not found: ${applicationId}`)
   }
 
-  // Skip if already processed (idempotency)
   if (application.application_status !== 'application_received') {
     return
   }
@@ -117,7 +109,6 @@ async function processVideoRequest(
   const tier = application.ai_match_tier
 
   if (tier === 'Top Match' || tier === 'Good Fit' || tier === 'Average') {
-    // Generate video token and send request
     const videoToken = uuidv4()
 
     await adminClient
@@ -130,11 +121,14 @@ async function processVideoRequest(
       .eq('id', applicationId)
 
     await sendVideoRequestEmail(
-      { applicant_name: application.applicant_name, applicant_email: application.applicant_email, video_token: videoToken },
+      {
+        applicant_name: application.applicant_name,
+        applicant_email: application.applicant_email,
+        video_token: videoToken,
+      },
       formSchema.job_title
     )
   } else {
-    // Send rejection for Low Fit
     await adminClient
       .from('applications')
       .update({ application_status: 'rejected' })

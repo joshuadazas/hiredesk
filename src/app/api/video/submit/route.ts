@@ -1,73 +1,54 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase/server'
+import { resolveVideoToken } from '@/lib/video/token-auth'
 
 const MAX_ANALYSIS_RETRIES = 2
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json()
-    const { application_id, storage_path } = body
+    const { token } = body
 
-    if (!application_id || !storage_path) {
+    if (!token || typeof token !== 'string') {
+      return NextResponse.json({ error: 'token is required' }, { status: 400 })
+    }
+
+    const resolved = await resolveVideoToken(token)
+    if (!resolved.application) {
       return NextResponse.json(
-        { error: 'application_id and storage_path are required' },
-        { status: 400 }
+        { error: resolved.error },
+        { status: resolved.status }
       )
     }
 
     const adminClient = createAdminClient()
+    const applicationId = resolved.application.id
+    const storagePath = `${applicationId}/video.mp4`
 
-    // Verify application exists and is in video_requested status
-    const { data: application, error: fetchError } = await adminClient
-      .from('applications')
-      .select('id, application_status, form_schema_id')
-      .eq('id', application_id)
-      .single()
-
-    if (fetchError || !application) {
-      return NextResponse.json(
-        { error: 'Application not found' },
-        { status: 404 }
-      )
-    }
-
-    if (application.application_status !== 'video_requested') {
-      return NextResponse.json(
-        { error: 'Video submission is not expected for this application' },
-        { status: 400 }
-      )
-    }
-
-    // Generate a long-lived signed download URL for the video
     const { data: urlData } = await adminClient.storage
       .from('application-videos')
-      .createSignedUrl(storage_path, 60 * 60 * 24 * 365) // 1 year
+      .createSignedUrl(storagePath, 60 * 60 * 24 * 365)
 
-    const videoUrl = urlData?.signedUrl ?? storage_path
+    const videoUrl = urlData?.signedUrl ?? storagePath
 
-    // Update application with video URL and status
     const { error: updateError } = await adminClient
       .from('applications')
       .update({
         video_url: videoUrl,
         application_status: 'video_submitted',
       })
-      .eq('id', application_id)
+      .eq('id', applicationId)
 
     if (updateError) {
       throw updateError
     }
 
-    // Analyze video synchronously with retry — applicant sees success either way
-    await analyzeVideoAndSync(adminClient, application_id, videoUrl)
+    await analyzeVideoAndSync(adminClient, applicationId, videoUrl)
 
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error submitting video:', error)
-    return NextResponse.json(
-      { error: 'Failed to submit video' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Failed to submit video' }, { status: 500 })
   }
 }
 
@@ -83,7 +64,6 @@ async function analyzeVideoAndSync(
     return
   }
 
-  // Attempt analysis with retry
   for (let attempt = 1; attempt <= MAX_ANALYSIS_RETRIES; attempt++) {
     try {
       const response = await fetch(apiUrl, {
@@ -105,7 +85,6 @@ async function analyzeVideoAndSync(
           })
           .eq('id', applicationId)
 
-        // Analysis succeeded — schedule sheets sync and return
         await scheduleSheetsSyncJob(adminClient, applicationId)
         return
       }
@@ -121,7 +100,6 @@ async function analyzeVideoAndSync(
     }
   }
 
-  // All retries exhausted — video is saved, score stays null
   console.error(`Video analysis failed after ${MAX_ANALYSIS_RETRIES} attempts for ${applicationId}`)
   await scheduleSheetsSyncJob(adminClient, applicationId)
 }

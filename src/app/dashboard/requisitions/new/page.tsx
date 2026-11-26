@@ -361,7 +361,7 @@ export default function NewRequisitionPage() {
               <div className="lg:col-span-7 flex flex-col space-y-6">
                 <div className="flex-1 flex flex-col min-h-0">
                   <Label htmlFor="responsibilities" className="mb-1">
-                    What you'll do <span className="text-red-500">*</span>
+                    What you&apos;ll do <span className="text-red-500">*</span>
                   </Label>
                   <p className="text-xs text-gray-500 mb-2">
                     Describe day-to-day responsibilities, tasks, and expected behaviors.

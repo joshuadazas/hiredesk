@@ -40,6 +40,7 @@ interface RequisitionDetail {
 
 export default function RequisitionDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const { user, profile } = useAuth()
   const [requisition, setRequisition] = useState<RequisitionDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -188,7 +189,6 @@ export default function RequisitionDetailPage() {
   }
   const status = statusLabel[requisition.status] || statusLabel.pending
 
-  const { user, profile } = useAuth()
   const isAdmin = profile?.role === 'people_ops_admin'
   const isOwner = requisition.user_id === user?.id
   const canClose = (isAdmin || isOwner) && requisition.status !== 'closed'

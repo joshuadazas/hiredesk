@@ -91,16 +91,13 @@ export default function DashboardLayoutClient({
                 <span>{isAdmin ? 'People Ops Admin' : 'Hiring Manager'}</span>
               </div>
 
-              {/* Analytics link (admin only) */}
-              {isAdmin && (
-                <Link
-                  href="/dashboard/analytics"
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-medium hover:bg-indigo-100 transition-colors"
-                >
-                  <BarChart3 className="w-3.5 h-3.5" />
-                  <span>Analytics</span>
-                </Link>
-              )}
+              <Link
+                href="/dashboard/analytics"
+                className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-600 text-xs font-medium hover:bg-indigo-100 transition-colors"
+              >
+                <BarChart3 className="w-3.5 h-3.5" />
+                <span>Analytics</span>
+              </Link>
 
               {/* Divider */}
               <div className="h-8 w-px bg-gray-200 mx-1 hidden sm:block" />
